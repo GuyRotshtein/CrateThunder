@@ -467,7 +467,8 @@ footer,
   height: min(96px, 88cqw);
   margin-bottom: 10px;
   object-fit: contain;
-  filter: drop-shadow(0 0 10px var(--accent));
+  /* The reveal animation needs the same functions in the same order. */
+  filter: brightness(1) drop-shadow(0 0 10px var(--accent));
 }
 
 .reward strong {
@@ -491,14 +492,27 @@ footer,
 }
 
 /* Each reward is a dark shape until its turn. CrateOpener.jsx sets the speed. */
-.revealing .reward {
-  animation: reveal ease-out backwards;
+.revealing .reward > * {
+  animation: reveal-text var(--duration) var(--delay) backwards;
 }
 
+.revealing .reward > img {
+  animation: reveal var(--duration) var(--delay) ease-in backwards;
+}
+
+/* The glow is hidden too, because its color would give the reward away. */
 @keyframes reveal {
   from {
     opacity: 0.35;
-    filter: brightness(0);
+    filter: brightness(0) drop-shadow(0 0 10px transparent);
+  }
+}
+
+/* The text stays hidden until its reward is almost fully shown. */
+@keyframes reveal-text {
+  from,
+  80% {
+    opacity: 0;
   }
 }
 
@@ -550,7 +564,8 @@ footer,
 
 @media (prefers-reduced-motion: reduce) {
   .crate.opening,
-  .revealing .reward {
+  .revealing .reward > *,
+  .revealing .reward > img {
     animation: none;
   }
 }

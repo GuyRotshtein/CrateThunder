@@ -9,10 +9,15 @@ import { sortRewards } from './sortRewards.js'
 
 // Matches the length of the crate-open animation in index.css.
 const OPENING_MS = 1200
-// The time between one reward appearing and the next.
-const REVEAL_STEP_MS = 300
-// How long each reward takes to light up.
-const REVEAL_MS = 525
+// How long each reward takes to go from a dark shape to fully shown.
+const REVEAL_MS = 2500
+// The longest that all the rewards of a purchase take together. Rewards light up one
+// after another, and overlap when there are too many to fit in this time.
+const MAX_REVEAL_MS = 10000
+
+// The time between one reward starting to light up and the next.
+const revealStep = (count) =>
+  count > 1 ? Math.min(REVEAL_MS, (MAX_REVEAL_MS - REVEAL_MS) / (count - 1)) : 0
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -53,7 +58,7 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
     if (!busy) return
     const delay = opening
       ? OPENING_MS
-      : (items.length - 1) * REVEAL_STEP_MS + REVEAL_MS
+      : (items.length - 1) * revealStep(items.length) + REVEAL_MS
     const timer = setTimeout(() => goOn(), delay)
     return () => clearTimeout(timer)
   }, [busy, opening, items])
@@ -75,7 +80,12 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
           {showRewards ? (
             <ul className={phase === 'revealing' ? 'rewards revealing' : 'rewards'}>
               {items.map((item, index) => (
-                <Reward key={index} item={item} index={index} crate={crate} />
+                <Reward
+                  key={index}
+                  item={item}
+                  delay={index * revealStep(items.length)}
+                  crate={crate}
+                />
               ))}
             </ul>
           ) : (
@@ -130,16 +140,13 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
   )
 }
 
-function Reward({ item, index, crate }) {
+function Reward({ item, delay, crate }) {
   const { kind, name, detail } = describeItem(item, crate)
   const chance = describeChance(item, crate)
   return (
     <li
       className={`reward ${item.type}`}
-      style={{
-        animationDelay: `${index * REVEAL_STEP_MS}ms`,
-        animationDuration: `${REVEAL_MS}ms`,
-      }}
+      style={{ '--delay': `${delay}ms`, '--duration': `${REVEAL_MS}ms` }}
     >
       <img src={iconFor(item, crate)} alt="" height="96" />
       <strong>{name}</strong>
