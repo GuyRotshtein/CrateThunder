@@ -12,7 +12,7 @@ const OPENING_MS = 1200
 // How long each reward takes to go from a dark shape to fully shown.
 const REVEAL_MS = 500
 // The pause between one reward being fully shown and the next one starting.
-const REVEAL_PAUSE_MS = 100
+const REVEAL_PAUSE_MS = 250
 
 const revealDelay = (index) => index * (REVEAL_MS + REVEAL_PAUSE_MS)
 
