@@ -10,8 +10,8 @@ const compare = {
 }
 
 // Prices in GE, SL and keys can't be compared, so sorting by price keeps each type of
-// crate together, in the order of the categories list. Crates without a date go last in both date orders. Equal crates go by name, then
-// newest first.
+// crate together, in the order of the categories list. Crates without a date go last in
+// both date orders. Equal crates go by name, then newest first.
 export function sortCrates(crates, { by, descending }) {
   const direction = descending ? -1 : 1
   const typeOf = (crate) => (by === 'price' ? categories.indexOf(crate.category) : 0)
