@@ -1,3 +1,4 @@
+import vehicles from '../vehicles/vehicles.json' with { type: 'json' }
 import { categories } from './categories.js'
 
 // What each type of item must have.
@@ -18,7 +19,24 @@ function check(condition, problem) {
   if (!condition) throw new Error(problem)
 }
 
-function prepareItem(item, where) {
+// Adds what vehicles.json has about a vehicle. What the crate file says itself wins.
+function fillVehicle(vehicle, where) {
+  const { id, ...own } = typeof vehicle === 'string' ? { id: vehicle } : vehicle
+  if (!id) return vehicle
+  check(
+    vehicles[id] || own.name,
+    `${where} has the vehicle "${id}", which isn't in src/vehicles/vehicles.json. Run "npm run add-vehicles" to add it.`,
+  )
+  return { ...vehicles[id], id, ...own }
+}
+
+function prepareItem(rawItem, where) {
+  let item = rawItem
+  if (item.type === 'vehicle') {
+    item = item.from
+      ? { ...item, from: item.from.map((vehicle) => fillVehicle(vehicle, where)) }
+      : fillVehicle(item, where)
+  }
   const required = REQUIRED[item.type]
   check(
     required,
@@ -28,7 +46,7 @@ function prepareItem(item, where) {
     check(item[field], `${where} (${item.type}) needs "${field}".`)
   }
   if (item.type === 'vehicle') {
-    check(item.name || item.from, `${where} (vehicle) needs "name" or "from".`)
+    check(item.name || item.from, `${where} (vehicle) needs "id", "name" or "from".`)
     check(
       !item.from || item.from.some(({ rank }) => rank === item.rank),
       `${where} (vehicle) has no vehicles of rank ${item.rank} in its "from" list.`,
@@ -60,10 +78,12 @@ function prepareItem(item, where) {
 }
 
 function preparePrize(prize, where) {
-  const { chance = 100, oneOf } = prize
-  check(oneOf?.length > 0, `${where} needs a "oneOf" list with at least one item.`)
+  const { chance = 100 } = prize
+  check(prize.oneOf?.length > 0, `${where} needs a "oneOf" list with at least one item.`)
   check(chance > 0 && chance <= 100, `${where} needs a chance between 0 and 100.`)
-  oneOf.forEach((item, index) => prepareItem(item, `${where}, item ${index + 1}`))
+  const oneOf = prize.oneOf.map((item, index) =>
+    prepareItem(item, `${where}, item ${index + 1}`),
+  )
 
   // Items without a chance share whatever the others leave.
   const total = oneOf.reduce((sum, item) => sum + (item.chance ?? 0), 0)

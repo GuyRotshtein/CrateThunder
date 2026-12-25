@@ -1,0 +1,161 @@
+import { useLayoutEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { describeCard } from './describeCard.js'
+import { flagFor } from './flags/index.js'
+import { formatNumber } from './format.js'
+import { picturesFor, smallPicturesFor } from './icons/index.js'
+import Picture from './Picture.jsx'
+
+// The space kept between the card and the edges of the window.
+const MARGIN = 8
+
+const clamp = (value, max) => Math.max(MARGIN, Math.min(value, max))
+
+// Puts the card right of the reward's picture, or left of it if it doesn't fit there.
+function place(card, anchor) {
+  const { left, right, top, height } = anchor.getBoundingClientRect()
+  const { offsetWidth, offsetHeight } = card
+  const maxLeft = document.documentElement.clientWidth - offsetWidth - MARGIN
+  const x = right <= maxLeft ? right : left - offsetWidth
+  card.style.left = `${clamp(x, maxLeft)}px`
+  card.style.top = `${clamp(top + height / 2, window.innerHeight - offsetHeight - MARGIN)}px`
+}
+
+// The card with a bigger picture and the details of a reward. `pinned` cards were
+// opened with a tap or the keyboard, and can be scrolled.
+export default function RewardCard({ id, item, crate, anchor, pinned }) {
+  const card = useRef(null)
+  const { title, kind, text, tags, wager } = describeCard(item, crate)
+
+  useLayoutEffect(() => {
+    const update = () => place(card.current, anchor.current)
+    update()
+    window.addEventListener('scroll', update, true)
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update, true)
+      window.removeEventListener('resize', update)
+    }
+  }, [anchor])
+
+  return createPortal(
+    <div
+      ref={card}
+      id={id}
+      role="tooltip"
+      className={pinned ? 'reward-card pinned' : 'reward-card'}
+    >
+      <strong className={item.rarity === 'Ultra Rare' ? 'title ultra-rare' : 'title'}>
+        {title}
+      </strong>
+      <Picture className={wager ? 'small' : 'large'} sources={picturesFor(item, crate)} />
+      {kind && <p>{kind}</p>}
+      {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} />}
+      {tags.length > 0 && (
+        <p>
+          Tags:{' '}
+          {tags.map((tag, index) => (
+            <span key={tag}>
+              {index > 0 && ', '}
+              <span className={tag === 'Ultra Rare' ? 'ultra-rare' : 'tag'}>{tag}</span>
+            </span>
+          ))}
+        </p>
+      )}
+      {wager && <WagerDetails wager={wager} />}
+      {text && <p>{text}</p>}
+    </div>,
+    document.body,
+  )
+}
+
+function VehicleRow({ vehicle }) {
+  const flag = flagFor(vehicle.nation)
+  return (
+    <div className="vehicle-row">
+      {flag && <img className="flag" src={flag} alt={vehicle.nation} />}
+      <div className="slot">
+        <Picture sources={smallPicturesFor(vehicle)} />
+        <span>
+          {vehicle.name}
+          <br />
+          {vehicle.battleRating?.toFixed(1)}
+        </span>
+      </div>
+      <span>{vehicle.class}</span>
+    </div>
+  )
+}
+
+function WagerDetails({ wager }) {
+  const {
+    maxStage,
+    failedBattles,
+    stake,
+    condition,
+    singleBattle,
+    rewards,
+    requirements,
+  } = wager
+  return (
+    <>
+      {maxStage && (
+        <p>
+          Max. stage: <b>{maxStage}</b>
+        </p>
+      )}
+      {failedBattles && (
+        <p>
+          Battles in which a new stage was not achieved: <b>{failedBattles}</b>
+        </p>
+      )}
+      {stake && (
+        <p>
+          Stake: <b>{stake.map(formatNumber).join('-')} SL</b>
+        </p>
+      )}
+      {condition && (
+        <>
+          <p className="label">Stage completing conditions:</p>
+          <p>{condition}</p>
+          {singleBattle && (
+            <p className="label">
+              The above conditions must be fulfilled within a single battle.
+            </p>
+          )}
+        </>
+      )}
+      {rewards && (
+        <>
+          <p className="label">Rewards in SL:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>At min. stake</th>
+                <th>At max. stake</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rewards.map(([min, max], index) => (
+                <tr key={index}>
+                  <td>{index + 1}</td>
+                  <td>{formatNumber(min)}</td>
+                  <td>{formatNumber(max)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      {requirements && (
+        <>
+          <p className="label">Wager has the following requirements:</p>
+          {requirements.map((requirement) => (
+            <p key={requirement}>{requirement}</p>
+          ))}
+        </>
+      )}
+    </>
+  )
+}

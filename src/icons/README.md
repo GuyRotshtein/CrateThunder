@@ -20,7 +20,7 @@ page then uses the `.png` by itself, for example `golden_eagles.png` instead of
 | `item` | Decals, decorations and other items |
 | `wager` | Wagers without an icon in `wagers/` |
 | `order` | Orders without an icon in `orders/` |
-| `vehicle` | Vehicles without an icon in `vehicles/` |
+| `vehicle` | Vehicles whose picture can't be loaded |
 
 ## Wagers and orders
 
@@ -30,9 +30,14 @@ crate file, in lower case with `_` between words: `Wing Breaker` uses
 
 ## Vehicles
 
-Put these in `vehicles/`, named after the vehicle's `id`, such as `vehicles/d_510c.png`
-for the D.510C. To see the name for every vehicle in the crates, and which ones
-you already have:
+Vehicle pictures load from the War Thunder Wiki by themselves. To use your own instead,
+name it after the vehicle's `id`:
+
+- `vehicles/large/d_510c.png` for the big picture
+- `vehicles/d_510c.png` for the small icon on the info card. Without a big picture of
+  your own, the reward shows this one too.
+
+To see the id of every vehicle, and which ones have a picture of your own:
 
 ```sh
 npm run vehicle-icons
@@ -46,5 +51,5 @@ The second line shows only names that contain "tiger".
 Set `icon` on the reward in its crate file, without the file extension:
 
 ```js
-{ chance: 1, type: 'vehicle', name: 'Example tank', icon: 'vehicles/example_tank' }
+{ chance: 1, type: 'item', kind: 'Decal', name: 'Example decal', icon: 'example_decal' }
 ```
