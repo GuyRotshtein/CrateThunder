@@ -3,7 +3,7 @@ import { holidayVehicles } from '../pools/holiday_ge_2026_vehicles.js'
 export default {
   name: 'Holiday Box',
   year: 2026,
-  image: 'placeholder.svg',
+  image: 'holiday_ge_2026.png',
   price: 999,
   odds: 'official',
   source: 'https://warthunder.com/en/news/10406-shop-the-holiday-box-for-golden-eagles-en',
