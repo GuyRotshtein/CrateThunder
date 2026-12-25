@@ -1,11 +1,11 @@
 // Chooses how many crates to open at once, from 1 to max.
-export default function AmountPicker({ amount, max, onChange, disabled }) {
+export default function AmountPicker({ amount, max, onChange }) {
   return (
     <div className="amount" role="group" aria-label="Amount">
       <button
         aria-label="One less"
         onClick={() => onChange(amount - 1)}
-        disabled={disabled || amount <= 1}
+        disabled={amount <= 1}
       >
         −
       </button>
@@ -17,17 +17,16 @@ export default function AmountPicker({ amount, max, onChange, disabled }) {
         value={amount}
         style={{ '--filled': `${((amount - 1) / (max - 1)) * 100}%` }}
         onChange={(event) => onChange(Number(event.target.value))}
-        disabled={disabled}
       />
       <output>{amount}</output>
       <button
         aria-label="One more"
         onClick={() => onChange(amount + 1)}
-        disabled={disabled || amount >= max}
+        disabled={amount >= max}
       >
         +
       </button>
-      <button onClick={() => onChange(max)} disabled={disabled || amount >= max}>
+      <button onClick={() => onChange(max)} disabled={amount >= max}>
         Maximum
       </button>
     </div>
