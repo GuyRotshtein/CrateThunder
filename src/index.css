@@ -188,7 +188,7 @@ nav {
 
 /* Keeps the inventory from jumping while a crate opens. */
 .drops {
-  min-height: 136px;
+  min-height: 208px;
 }
 
 .drops ul {
@@ -203,13 +203,20 @@ nav {
   display: flex;
   flex-direction: column;
   flex: 0 1 220px;
-  min-height: 136px;
+  min-height: 208px;
   padding: 14px;
   border: 2px solid var(--accent);
   border-radius: 4px;
   background: #282c23;
   overflow-wrap: anywhere;
   animation: drop-in 0.35s ease-out calc(var(--index) * 0.2s) backwards;
+}
+
+.drop img {
+  align-self: center;
+  max-width: 100%;
+  margin-bottom: 8px;
+  object-fit: contain;
 }
 
 .drop strong {
@@ -235,6 +242,7 @@ nav {
 }
 
 .drop.vehicle,
+.drop.gold,
 .drop.refund {
   --accent: #e3a72f;
   background: #3a321f;

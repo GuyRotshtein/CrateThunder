@@ -4,9 +4,12 @@ import { categories } from './categories.js'
 const REQUIRED = {
   premium: ['amount'],
   silver: ['amount'],
+  gold: ['amount'],
   booster: ['amount', 'name'],
   backup: ['amount'],
   talisman: ['rank'],
+  wager: ['name'],
+  order: ['name'],
   vehicle: [],
   item: ['kind', 'name'],
 }
