@@ -3,7 +3,7 @@
 1. Create a `.js` file in the folder for its category. It gets its own tile on the homepage by itself.
    - `ge/` for crates bought with Golden Eagles
    - `sl/` for crates bought with Silver Lions
-   - `regular/` for crates opened with a key
+   - `regular/` for Update crates, opened with a key
 2. Put its picture in `public/crates/` and write the file name in `image`. Without
    an `image`, the crate shows the placeholder.
 
@@ -34,7 +34,7 @@ export default {
 }
 ```
 
-## Regular crate
+## Update crate
 
 The same, but `price` is the number of keys. Leave it out for one key.
 
@@ -59,6 +59,8 @@ export default {
 
 - `odds`: `'official'` if Gaijin published the chances, `'estimated'` if you chose them.
 - `source`: optional link to where the contents or odds come from.
+- `date`: optional release date, such as `'2026-12-18'`. The homepage sorts by it, or by
+  `year` without it. Add it to put crates from the same year in the right order.
 - `maxOpen`: the most crates that can be opened at once. SL crates allow 10 without it,
   and `maxOpen: 20` allows 20. Other crates open one at a time.
 - `prizes`: each entry is rolled separately and gives one item from its `oneOf` list.

@@ -10,6 +10,7 @@ import { prepareCrate } from './crates/prepareCrate.js'
 import { iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate, openCrates } from './openCrate.js'
 import { searchCrates } from './searchCrates.js'
+import { sortCrates } from './sortCrates.js'
 import { sortRewards } from './sortRewards.js'
 
 const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
@@ -309,4 +310,20 @@ test('search finds crates by name, year and category, in any order', () => {
   assert.deepEqual(searchCrates(all, '2026 holiday'), [holidayBox])
   assert.deepEqual(searchCrates(all, 'sl crates'), [snowman])
   assert.deepEqual(searchCrates(all, 'nothing'), [])
+})
+
+test('crates sort by date or price in both directions', () => {
+  const names = (crates, by, descending) =>
+    sortCrates(crates, { by, descending }).map(({ name }) => name)
+  const crates = [
+    { name: 'undated', price: 5 },
+    { name: 'b', year: 2026, price: 3 },
+    { name: 'a', year: 2026, price: 3 },
+    { name: 'exact', year: 2026, date: '2026-12-18', price: 1 },
+    { name: 'old', year: 2024, price: 9 },
+  ]
+  assert.deepEqual(names(crates, 'date', true), ['exact', 'a', 'b', 'old', 'undated'])
+  assert.deepEqual(names(crates, 'date', false), ['old', 'a', 'b', 'exact', 'undated'])
+  assert.deepEqual(names(crates, 'price', false), ['exact', 'a', 'b', 'undated', 'old'])
+  assert.deepEqual(names(crates, 'price', true), ['old', 'undated', 'a', 'b', 'exact'])
 })

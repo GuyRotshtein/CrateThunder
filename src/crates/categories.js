@@ -22,7 +22,7 @@ export const categories = [
   },
   {
     id: 'regular',
-    name: 'Regular crates',
+    name: 'Update crates',
     defaultPrice: 1,
     formatPrice: (price) => plural(price, 'key'),
     openLabel: (price, amount) => `Open with ${plural(price * amount, 'key')}`,

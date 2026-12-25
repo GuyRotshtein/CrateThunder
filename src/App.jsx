@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import CrateOpener from './CrateOpener.jsx'
 import { crates } from './crates/index.js'
-import HomePage from './HomePage.jsx'
+import HomePage, { defaultView } from './HomePage.jsx'
 import { newInventory } from './openCrate.js'
 import { siteLogo, siteName } from './site.js'
 import { crateHref, homeHref, useHash } from './useHash.js'
@@ -10,6 +10,8 @@ export default function App() {
   const hash = useHash()
   // One entry per crate, so going back to choose another crate loses nothing.
   const [inventories, setInventories] = useState({})
+  // Kept here so the homepage looks the same after going back to it.
+  const [view, setView] = useState(defaultView)
   const crate = crates.find((candidate) => crateHref(candidate) === hash)
   const title = crate
     ? `${[crate.name, crate.year].filter(Boolean).join(' ')} - ${siteName}`
@@ -45,7 +47,7 @@ export default function App() {
           </main>
         </>
       ) : (
-        <HomePage />
+        <HomePage view={view} onViewChange={setView} />
       )}
       <footer>
         Unofficial fan project, not affiliated with Gaijin Entertainment. No

@@ -101,6 +101,10 @@ export function prepareCrate(categoryId, file, crate) {
     ['official', 'estimated'].includes(crate.odds),
     'The crate needs "odds" set to "official" or "estimated".',
   )
+  check(
+    crate.date === undefined || /^\d{4}-\d{2}-\d{2}$/.test(crate.date),
+    `The crate has the "date" ${crate.date}. Write it like '2026-12-18'.`,
+  )
   check(crate.prizes?.length > 0, 'The crate needs a "prizes" list.')
   return {
     milestones: [],
