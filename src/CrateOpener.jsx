@@ -96,7 +96,8 @@ const TOTAL_LABELS = {
   silver: 'Silver Lions won',
   gold: 'Golden Eagles won',
   premium: 'Premium days',
-  booster: 'Boosters',
+  'booster RP': 'RP boosters',
+  'booster SL': 'SL boosters',
   backup: 'Universal backups',
   talisman: 'Talismans',
 }

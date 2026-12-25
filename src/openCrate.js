@@ -1,3 +1,6 @@
+import { pickBooster } from './boosters.js'
+import { pickWeighted } from './pickWeighted.js'
+
 export const newInventory = {
   opened: 0,
   spent: 0,
@@ -9,15 +12,6 @@ export const newInventory = {
 
 const COUNTED = ['premium', 'silver', 'gold', 'booster', 'backup', 'talisman']
 
-function pickWeighted(entries, random) {
-  let roll = random() * 100
-  for (const entry of entries) {
-    roll -= entry.chance
-    if (roll < 0) return entry
-  }
-  return entries.at(-1)
-}
-
 // Picks a vehicle that isn't owned yet from the item's list. With every vehicle of
 // the rank already owned, the crate's price is refunded instead.
 function pickVehicle({ from, ...item }, crate, collection, random) {
@@ -26,8 +20,12 @@ function pickVehicle({ from, ...item }, crate, collection, random) {
       rank === item.rank && !collection.some((owned) => owned.id === id),
   )
   return available.length > 0
-    ? { ...item, ...available[Math.floor(random() * available.length)] }
-    : { ...item, type: 'refund', amount: crate.price }
+    ? {
+        ...item,
+        ...available[Math.floor(random() * available.length)],
+        oddsForRank: true,
+      }
+    : { ...item, type: 'refund', amount: crate.price, oddsForRank: true }
 }
 
 // Opens one crate. Returns the items it held and the inventory after adding them,
@@ -43,11 +41,13 @@ export function openCrate(crate, inventory, random = Math.random) {
     const picked = pickWeighted(prize.oneOf, random)
     // The overall chance, which counts the chance of getting this prize at all.
     const item = { ...picked, chance: (prize.chance * picked.chance) / 100 }
-    items.push(
-      item.from
-        ? pickVehicle(item, crate, [...inventory.collection, ...items], random)
-        : item,
-    )
+    if (item.from) {
+      items.push(pickVehicle(item, crate, [...inventory.collection, ...items], random))
+    } else if (item.type === 'booster') {
+      items.push(pickBooster(item, random))
+    } else {
+      items.push(item)
+    }
     return 0
   })
 
@@ -62,7 +62,9 @@ export function openCrate(crate, inventory, random = Math.random) {
   for (const item of items) {
     if (item.type === 'refund') spent -= item.amount
     else if (COUNTED.includes(item.type)) {
-      totals[item.type] = (totals[item.type] ?? 0) + (item.amount ?? 1)
+      // RP and SL boosters are counted apart, as 'booster RP' and 'booster SL'.
+      const key = item.type === 'booster' ? `booster ${item.currency}` : item.type
+      totals[key] = (totals[key] ?? 0) + (item.amount ?? 1)
     } else collection.push(item)
   }
 

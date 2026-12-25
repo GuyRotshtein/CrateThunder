@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import { categories } from './crates/categories.js'
+import { boosterCurrencies, boosterSizes } from './boosters.js'
 import holidayFile from './crates/ge/holiday_ge_2024.js'
 import holidayBoxFile from './crates/ge/holiday_ge_2026.js'
+import snowmanFile from './crates/sl/snowman_sl_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
 import { iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate } from './openCrate.js'
@@ -53,6 +55,12 @@ test('a mistake in a crate file is explained', () => {
   assert.throws(() => makeCrate('regular', [{ ...decal, chance: 90 }]), /add up to 90%/)
   assert.throws(() => makeCrate('regular', [{ type: 'tank' }]), /type "tank"/)
   assert.throws(() => makeCrate('regular', [{ type: 'silver' }]), /needs "amount"/)
+  const booster = { type: 'booster', amount: 1 }
+  assert.throws(() => makeCrate('regular', [{ ...booster, name: '+50%' }]), /"percent" and "matches"/)
+  assert.throws(() => makeCrate('regular', [{ ...booster, percent: 50 }]), /needs both/)
+  assert.throws(() => makeCrate('regular', [{ ...booster, sizes: [] }]), /"sizes"/)
+  assert.throws(() => makeCrate('regular', [{ ...booster, sizes: [{ percent: 20 }] }]), /in each/)
+  assert.throws(() => makeCrate('regular', [{ ...booster, currency: 'GE' }]), /currency "GE"/)
   assert.throws(() => prepareCrate('sl', 'test.js', undefined), /export default/)
 })
 
@@ -73,9 +81,13 @@ test('the Silver Lions icon depends on the amount', () => {
 test('each type of reward has an icon', () => {
   const crate = makeCrate('ge', [decal], { price: 999 })
   const lastIcon = (item) => iconNames(item, crate).at(-1)
-  for (const type of ['premium', 'gold', 'booster', 'backup', 'talisman', 'item', 'refund', 'milestone']) {
+  for (const type of ['premium', 'gold', 'backup', 'talisman', 'item', 'refund', 'milestone']) {
     const icon = new URL(`./icons/${lastIcon({ type })}.svg`, import.meta.url)
     assert.ok(existsSync(icon), `${type} has no icon`)
+  }
+  for (const { currency } of boosterCurrencies) {
+    const icon = new URL(`./icons/${lastIcon({ type: 'booster', currency })}.svg`, import.meta.url)
+    assert.ok(existsSync(icon), `${currency} booster has no icon`)
   }
   assert.deepEqual(iconNames({ type: 'order', name: 'Be the Best!' }, crate), [
     'orders/be_the_best',
@@ -90,6 +102,71 @@ test('each type of reward has an icon', () => {
     'vehicle',
   ])
   assert.deepEqual(iconNames({ ...decal, icon: 'my_decal' }, crate), ['my_decal', 'item'])
+})
+
+test('every wager and order in the Snowman has its own icon', () => {
+  const crate = prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile)
+  const items = crate.prizes[0].oneOf.filter(({ type }) => ['wager', 'order'].includes(type))
+  assert.equal(items.length, 15)
+  for (const item of items) {
+    const icon = new URL(`./icons/${iconNames(item, crate)[0]}.svg`, import.meta.url)
+    assert.ok(existsSync(icon), `${item.name} has no icon`)
+  }
+})
+
+test('a random booster gets a currency and a size with its own number of matches', () => {
+  const crate = makeCrate('regular', [{ type: 'booster', amount: 1 }])
+  const random = seededRandom(1)
+  const runs = 100000
+  const counts = {}
+  let inventory = newInventory
+  for (let i = 0; i < runs; i++) {
+    const result = openCrate(crate, inventory, random)
+    inventory = result.inventory
+    const [{ currency, percent, matches }] = result.items
+    for (const key of [currency, `${percent}% for ${matches}`]) {
+      counts[key] = (counts[key] ?? 0) + 1
+    }
+  }
+  const expectRates = (entries, keyOf) => {
+    const total = entries.reduce((sum, { chance }) => sum + chance, 0)
+    for (const entry of entries) {
+      const actual = (counts[keyOf(entry)] ?? 0) / runs
+      assert.ok(Math.abs(actual - entry.chance / total) < 0.01, `${keyOf(entry)}: ${actual}`)
+      assert.ok(actual > 0, `${keyOf(entry)} never dropped`)
+    }
+  }
+  expectRates(boosterCurrencies, ({ currency }) => currency)
+  expectRates(boosterSizes, ({ percent, matches }) => `${percent}% for ${matches}`)
+  assert.equal(Object.keys(counts).length, boosterCurrencies.length + boosterSizes.length)
+  assert.deepEqual(inventory.totals, { 'booster RP': counts.RP, 'booster SL': counts.SL })
+})
+
+test('the Snowman only gives its own booster sizes', () => {
+  const crate = prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile)
+  const random = seededRandom(1)
+  const counts = {}
+  let boosters = 0
+  for (let i = 0; i < 100000; i++) {
+    const [item] = openCrate(crate, newInventory, random).items
+    if (item.type !== 'booster') continue
+    boosters++
+    const key = `${item.percent}% for ${item.matches}`
+    counts[key] = (counts[key] ?? 0) + 1
+  }
+  assert.deepEqual(Object.keys(counts).sort(), ['20% for 10', '30% for 5', '50% for 3'])
+  assert.ok(Math.abs(boosters / 100000 - 1705 / 8260) < 0.01)
+  assert.ok(Math.abs(counts['20% for 10'] / boosters - 0.56) < 0.02)
+  assert.ok(Math.abs(counts['30% for 5'] / boosters - 0.28) < 0.02)
+})
+
+test('a booster keeps the size and currency set in its crate file', () => {
+  const fixed = { type: 'booster', amount: 1, percent: 100, matches: 3 }
+  const open = (item) => openCrate(makeCrate('regular', [item]), newInventory).items[0]
+  const { percent, matches, currency } = open(fixed)
+  assert.deepEqual([percent, matches], [100, 3])
+  assert.ok(['RP', 'SL'].includes(currency))
+  assert.equal(open({ ...fixed, currency: 'SL' }).currency, 'SL')
 })
 
 test('a regular crate costs one key unless it says otherwise', () => {

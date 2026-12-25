@@ -11,8 +11,12 @@ export function describeItem(item, crate) {
       return { kind: 'Golden Eagles', name: `${formatNumber(item.amount)} GE` }
     case 'booster':
       return {
-        kind: item.amount === 1 ? 'Booster' : plural(item.amount, 'booster'),
-        name: item.name,
+        kind:
+          item.amount === 1
+            ? `${item.currency} booster`
+            : plural(item.amount, `${item.currency} booster`),
+        name: `+${item.percent}% ${item.currency}`,
+        detail: `For ${plural(item.matches, 'match', 'matches')}`,
       }
     case 'backup':
       return { kind: 'Universal backup', name: plural(item.amount, 'backup') }
@@ -47,7 +51,10 @@ export function describeChance(item, crate) {
   if (item.type === 'milestone') return null
   if (item.chance === 100) return 'In every crate'
   const chance = `${formatPercent(item.chance)} chance`
-  // A vehicle picked from a list has the odds of its rank, not odds of its own.
-  const forRank = item.id || item.type === 'refund' ? ` for ${rankName(item.rank)}` : ''
-  return `${crate.odds === 'estimated' ? 'Estimated ' : ''}${chance}${forRank}`
+  // A vehicle picked from a list has the odds of its rank, not odds of its own, and
+  // a booster has the odds of getting any booster.
+  let group = ''
+  if (item.oddsForRank) group = ` for ${rankName(item.rank)}`
+  if (item.type === 'booster') group = ' for a booster'
+  return `${crate.odds === 'estimated' ? 'Estimated ' : ''}${chance}${group}`
 }
