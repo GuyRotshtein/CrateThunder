@@ -38,41 +38,53 @@ const orders = [
   { type: 'order', name: 'Multistrike' },
 ]
 
+const boosters = [
+  { type: 'booster', amount: 1, name: 'Research Points' },
+  { type: 'booster', amount: 1, name: 'Silver Lions' },
+]
+
+const smoke = { type: 'item', kind: 'Aerobatic smoke', name: 'New Year' }
+
+// Turns a count from the tally of 8,260 rewards into a chance in percent.
+const rate = (count) => (count / 8260) * 100
+
 export default {
   name: 'Snowman',
   year: 2026,
   price: 60000,
-  // Gaijin published the contents but no chances, so every chance here is a guess.
+  // Gaijin published no chances. These come from a player tally, not from Gaijin.
   odds: 'estimated',
   source: 'https://forum.warthunder.com/t/the-snowman-for-silver-lions/372900',
 
   prizes: [
     {
       oneOf: [
-        ...split(10, wagers),
-        ...split(10, orders),
+        { chance: rate(899), type: 'silver', amount: 10000 },
+        { chance: rate(890), type: 'silver', amount: 15000 },
+        { chance: rate(728), type: 'silver', amount: 25000 },
+        { chance: rate(341), type: 'silver', amount: 50000 },
+        { chance: rate(144), type: 'silver', amount: 100000 },
+        { chance: rate(44), type: 'silver', amount: 500000 },
+        { chance: rate(23), type: 'silver', amount: 1000000 },
 
-        // Published only as "10,000 to 1,000,000".
-        { chance: 12, type: 'silver', amount: 10000 },
-        { chance: 8, type: 'silver', amount: 20000 },
-        { chance: 6, type: 'silver', amount: 50000 },
-        { chance: 3, type: 'silver', amount: 100000 },
-        { chance: 0.8, type: 'silver', amount: 500000 },
-        { chance: 0.2, type: 'silver', amount: 1000000 },
+        ...split(rate(1190), wagers),
+        ...split(rate(969), orders),
+        ...split(rate(1705), boosters),
 
-        { chance: 12, type: 'booster', amount: 1, name: 'Research Points' },
-        { chance: 12, type: 'booster', amount: 1, name: 'Silver Lions' },
-        { chance: 8, type: 'backup', amount: 1 },
-        { chance: 3, type: 'backup', amount: 2 },
-        { chance: 1, type: 'backup', amount: 3 },
+        // The tally has 1,126 backups in all. The split between sizes is a guess.
+        { chance: rate(751), type: 'backup', amount: 1 },
+        { chance: rate(281), type: 'backup', amount: 2 },
+        { chance: rate(94), type: 'backup', amount: 3 },
 
-        ...split(6, decals),
-        ...split(4, decorations),
-        ...split(1.4, profileIcons),
-        ...split(1, camouflages),
-        ...split(0.5, navalFlags),
-        { chance: 0.5, type: 'item', kind: 'Aerobatic smoke', name: 'New Year' },
-        ...split(0.6, vehicles),
+        ...split(rate(77), decals),
+        ...split(rate(43), decorations),
+        ...split(rate(32), vehicles),
+        ...split(rate(11), profileIcons),
+        ...split(rate(1), camouflages),
+
+        // Not in the tally. They get its remaining 37, which are 30 rewards of kinds
+        // the Snowman doesn't have (such as loading screens) and 7 it doesn't list.
+        ...split(rate(37), [smoke, ...navalFlags]),
       ],
     },
   ],
