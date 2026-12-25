@@ -1,6 +1,7 @@
 import { brokenCrates, categories, crates } from './crates/index.js'
 import { searchCrates } from './searchCrates.js'
 import { siteDescription, siteLogo, siteName } from './site.js'
+import SortMenu from './SortMenu.jsx'
 import { sortCrates } from './sortCrates.js'
 import { crateHref } from './useHash.js'
 
@@ -63,17 +64,11 @@ export default function HomePage({ view, onViewChange }) {
               </option>
             ))}
           </select>
-          <select
-            aria-label="Sort by"
-            value={sortId}
-            onChange={(event) => change({ sortId: event.target.value })}
-          >
-            {sorts.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <SortMenu
+            sorts={sorts}
+            sortId={sortId}
+            onChange={(id) => change({ sortId: id })}
+          />
         </div>
 
         {categories.map((category) => (
