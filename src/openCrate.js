@@ -1,0 +1,70 @@
+export const newInventory = {
+  opened: 0,
+  spent: 0,
+  // For each of the crate's prizes, how many crates in a row have gone without it.
+  misses: [],
+  totals: {},
+  collection: [],
+}
+
+const COUNTED = ['premium', 'silver', 'booster', 'backup', 'talisman']
+
+function pickWeighted(entries, random) {
+  let roll = random() * 100
+  for (const entry of entries) {
+    roll -= entry.chance
+    if (roll < 0) return entry
+  }
+  return entries.at(-1)
+}
+
+// Picks a vehicle that isn't owned yet from the item's list. With every vehicle of
+// the rank already owned, the crate's price is refunded instead.
+function pickVehicle({ from, ...item }, crate, collection, random) {
+  const available = from.filter(
+    ({ id, rank }) =>
+      rank === item.rank && !collection.some((owned) => owned.id === id),
+  )
+  return available.length > 0
+    ? { ...item, ...available[Math.floor(random() * available.length)] }
+    : { ...item, type: 'refund', amount: crate.price }
+}
+
+// Opens one crate. Returns the items it held and the inventory after adding them,
+// without changing the inventory passed in.
+export function openCrate(crate, inventory, random = Math.random) {
+  const items = []
+  const misses = crate.prizes.map((prize, index) => {
+    const missed = inventory.misses[index] ?? 0
+    const drops =
+      missed + 1 >= prize.guaranteedEvery || random() * 100 < prize.chance
+    if (!drops) return missed + 1
+
+    const picked = pickWeighted(prize.oneOf, random)
+    // The overall chance, which counts the chance of getting this prize at all.
+    const item = { ...picked, chance: (prize.chance * picked.chance) / 100 }
+    items.push(
+      item.from
+        ? pickVehicle(item, crate, [...inventory.collection, ...items], random)
+        : item,
+    )
+    return 0
+  })
+
+  const opened = inventory.opened + 1
+  for (const milestone of crate.milestones) {
+    if (milestone.crates === opened) items.push({ type: 'milestone', ...milestone })
+  }
+
+  const totals = { ...inventory.totals }
+  const collection = [...inventory.collection]
+  let spent = inventory.spent + crate.price
+  for (const item of items) {
+    if (item.type === 'refund') spent -= item.amount
+    else if (COUNTED.includes(item.type)) {
+      totals[item.type] = (totals[item.type] ?? 0) + (item.amount ?? 1)
+    } else collection.push(item)
+  }
+
+  return { items, inventory: { opened, spent, misses, totals, collection } }
+}

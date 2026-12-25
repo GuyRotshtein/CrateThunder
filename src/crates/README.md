@@ -1,0 +1,85 @@
+# Adding a crate
+
+1. Create a `.js` file in the folder for its category. The page finds it by itself.
+   - `ge/` for crates bought with Golden Eagles
+   - `sl/` for crates bought with Silver Lions
+   - `regular/` for crates opened with a key
+2. Put its picture in `public/crates/` and write the file name in `image`. Without
+   an `image`, the crate shows the placeholder.
+
+If something is missing or the chances don't add up, the page shows what to fix.
+`npm test` checks every crate file too.
+
+## GE or SL crate
+
+```js
+export default {
+  name: 'Example Box',
+  year: 2026,
+  image: 'example_sl_2026.png',
+  price: 60000,
+  odds: 'estimated',
+  source: 'https://warthunder.com/en/news',
+
+  prizes: [
+    {
+      oneOf: [
+        { chance: 60, type: 'silver', amount: 30000 },
+        { chance: 25, type: 'booster', amount: 1, name: '+50% RP for 1 battle' },
+        { chance: 14, type: 'item', kind: 'Decal', name: 'Example decal' },
+        { chance: 1, type: 'vehicle', name: 'Example tank', nation: 'USA', rank: 3 },
+      ],
+    },
+  ],
+}
+```
+
+## Regular crate
+
+The same, but `price` is the number of keys. Leave it out for one key.
+
+```js
+export default {
+  name: 'Example Trophy',
+  odds: 'estimated',
+
+  prizes: [
+    {
+      oneOf: [
+        { chance: 1, type: 'item', kind: 'Camouflage', name: 'Rare camouflage' },
+        { type: 'item', kind: 'Camouflage', name: 'First camouflage' },
+        { type: 'item', kind: 'Camouflage', name: 'Second camouflage' },
+      ],
+    },
+  ],
+}
+```
+
+## Fields
+
+- `odds`: `'official'` if Gaijin published the chances, `'estimated'` if you chose them.
+- `source`: optional link to where the contents or odds come from.
+- `prizes`: each entry is rolled separately and gives one item from its `oneOf` list.
+  - A `oneOf` list with a single item always gives that item.
+  - The chances in a `oneOf` list must add up to 100. Items without a `chance` share
+    what is left equally.
+  - Add `chance: 15` next to `oneOf` if the prize only drops in 15% of crates, and
+    `guaranteedEvery: 14` if it must drop at least once every 14 crates.
+- `milestones`: optional rewards for the number of crates opened, such as
+  `[{ crates: 3, name: 'Example decal' }]`.
+
+## Item types
+
+| `type` | Also needs |
+| --- | --- |
+| `premium` | `amount` (days) |
+| `silver` | `amount` |
+| `booster` | `amount`, `name` |
+| `backup` | `amount` |
+| `talisman` | `rank` |
+| `vehicle` | `name`, and optionally `nation` and `rank` |
+| `item` | `kind` (such as `'Decal'`), `name` |
+
+If the odds are per rank and not per vehicle, give a `vehicle` a `rank` and a `from`
+list. `ge/holiday_ge_2024.js` does this with a list from `pools/`. Vehicles from a list
+never repeat, and the price is refunded once every vehicle of the rank is owned.

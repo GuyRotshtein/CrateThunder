@@ -1,0 +1,86 @@
+import { categories } from './categories.js'
+
+// What each type of item must have.
+const REQUIRED = {
+  premium: ['amount'],
+  silver: ['amount'],
+  booster: ['amount', 'name'],
+  backup: ['amount'],
+  talisman: ['rank'],
+  vehicle: [],
+  item: ['kind', 'name'],
+}
+
+function check(condition, problem) {
+  if (!condition) throw new Error(problem)
+}
+
+function prepareItem(item, where) {
+  const required = REQUIRED[item.type]
+  check(
+    required,
+    `${where} has the type "${item.type}". Use one of: ${Object.keys(REQUIRED).join(', ')}.`,
+  )
+  for (const field of required) {
+    check(item[field], `${where} (${item.type}) needs "${field}".`)
+  }
+  if (item.type === 'vehicle') {
+    check(item.name || item.from, `${where} (vehicle) needs "name" or "from".`)
+    check(
+      !item.from || item.from.some(({ rank }) => rank === item.rank),
+      `${where} (vehicle) has no vehicles of rank ${item.rank} in its "from" list.`,
+    )
+  }
+  return item
+}
+
+function preparePrize(prize, where) {
+  const { chance = 100, oneOf } = prize
+  check(oneOf?.length > 0, `${where} needs a "oneOf" list with at least one item.`)
+  check(chance > 0 && chance <= 100, `${where} needs a chance between 0 and 100.`)
+  oneOf.forEach((item, index) => prepareItem(item, `${where}, item ${index + 1}`))
+
+  // Items without a chance share whatever the others leave.
+  const total = oneOf.reduce((sum, item) => sum + (item.chance ?? 0), 0)
+  const blanks = oneOf.filter((item) => item.chance === undefined).length
+  if (blanks > 0) {
+    check(total < 100, `${where} leaves no chance for the items without one.`)
+  } else {
+    check(
+      Math.abs(total - 100) < 0.01,
+      `${where} has chances that add up to ${Number(total.toFixed(4))}%, not 100%.`,
+    )
+  }
+  const share = (100 - total) / blanks
+  return {
+    ...prize,
+    chance,
+    oneOf: oneOf.map((item) => ({ ...item, chance: item.chance ?? share })),
+  }
+}
+
+// Checks what a crate file exports and fills in its defaults. Throws an error that
+// says what to fix if something is missing or doesn't add up.
+export function prepareCrate(categoryId, file, crate) {
+  const category = categories.find(({ id }) => id === categoryId)
+  check(crate, 'The file needs "export default { ... }".')
+  const price = crate.price ?? category.defaultPrice
+  check(crate.name, 'The crate needs a "name".')
+  check(price > 0, 'The crate needs a "price" above 0.')
+  check(
+    ['official', 'estimated'].includes(crate.odds),
+    'The crate needs "odds" set to "official" or "estimated".',
+  )
+  check(crate.prizes?.length > 0, 'The crate needs a "prizes" list.')
+  return {
+    milestones: [],
+    ...crate,
+    id: `${categoryId}/${file.replace(/\.js$/, '')}`,
+    category,
+    price,
+    image: `/crates/${crate.image ?? 'placeholder.svg'}`,
+    prizes: crate.prizes.map((prize, index) =>
+      preparePrize(prize, `Prize ${index + 1}`),
+    ),
+  }
+}
