@@ -8,20 +8,14 @@ import {
 } from '../pools/snowman_sl_2026_rewards.js'
 import { split } from '../split.js'
 
-// The announcement only says "random wager" and "random order", so these are the
-// types that have an icon in src/icons.
+// The announcement only says "random wager" and "random order". These are the ones on
+// the crate's contents list in the game.
 const wagers = [
   { type: 'wager', name: 'Battle Victory' },
-  { type: 'wager', name: 'Commander Golden Battles' },
   { type: 'wager', name: 'Destroy 5 Units' },
   { type: 'wager', name: 'Destroy 10 Units' },
-  { type: 'wager', name: 'Golden Battles' },
-  { type: 'wager', name: 'Hero of the Sky' },
   { type: 'wager', name: 'Mission Maker' },
-  { type: 'wager', name: 'Officer Golden Battles' },
-  { type: 'wager', name: 'Rookie Golden Battles' },
   { type: 'wager', name: 'The Best Squad' },
-  { type: 'wager', name: 'Thunderer' },
   { type: 'wager', name: 'Unstoppable' },
   { type: 'wager', name: 'Wing Breaker' },
   { type: 'wager', name: 'Wingman' },
@@ -35,7 +29,14 @@ const orders = [
   { type: 'order', name: 'Blind Hunt' },
   { type: 'order', name: 'Domination' },
   { type: 'order', name: 'Jack of All Trades' },
-  { type: 'order', name: 'Multistrike' },
+]
+
+// The only boosters in player tallies of four earlier SL crates, with how many dropped:
+// https://forum.warthunder.com/t/travel-suitcase-drop-chances-what-we-found/152701
+const boosterSizes = [
+  { percent: 20, matches: 10, chance: 1291 },
+  { percent: 30, matches: 5, chance: 644 },
+  { percent: 50, matches: 3, chance: 373 },
 ]
 
 const smoke = { type: 'item', kind: 'Aerobatic smoke', name: 'New Year' }
@@ -64,7 +65,7 @@ export default {
 
         ...split(rate(1190), wagers),
         ...split(rate(969), orders),
-        { chance: rate(1705), type: 'booster', amount: 1 },
+        { chance: rate(1705), type: 'booster', amount: 1, sizes: boosterSizes },
 
         // The tally has 1,126 backups in all. The split between sizes is a guess.
         { chance: rate(751), type: 'backup', amount: 1 },

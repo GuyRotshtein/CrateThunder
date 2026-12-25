@@ -91,7 +91,22 @@ file names and for the names of the wagers and orders.
 `{ chance: 20, type: 'booster', amount: 1 }` gives a random booster. The page picks RP
 or SL, then the size with its number of matches, from the lists in
 [`src/boosters.js`](../boosters.js). Change the `chance` numbers there to make a
-booster more or less common in every crate.
+booster more or less common in every crate that doesn't list its own sizes.
+
+If a crate only gives some boosters, list them in `sizes`, as `sl/snowman_sl_2026.js`
+does. A size with twice the `chance` of another drops twice as often:
+
+```js
+{
+  chance: 20,
+  type: 'booster',
+  amount: 1,
+  sizes: [
+    { percent: 20, matches: 10, chance: 2 },
+    { percent: 50, matches: 3, chance: 1 },
+  ],
+}
+```
 
 If a crate always gives the same booster, add what is known:
 

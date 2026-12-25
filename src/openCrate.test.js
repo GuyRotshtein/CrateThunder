@@ -58,6 +58,8 @@ test('a mistake in a crate file is explained', () => {
   const booster = { type: 'booster', amount: 1 }
   assert.throws(() => makeCrate('regular', [{ ...booster, name: '+50%' }]), /"percent" and "matches"/)
   assert.throws(() => makeCrate('regular', [{ ...booster, percent: 50 }]), /needs both/)
+  assert.throws(() => makeCrate('regular', [{ ...booster, sizes: [] }]), /"sizes"/)
+  assert.throws(() => makeCrate('regular', [{ ...booster, sizes: [{ percent: 20 }] }]), /in each/)
   assert.throws(() => makeCrate('regular', [{ ...booster, currency: 'GE' }]), /currency "GE"/)
   assert.throws(() => prepareCrate('sl', 'test.js', undefined), /export default/)
 })
@@ -105,7 +107,7 @@ test('each type of reward has an icon', () => {
 test('every wager and order in the Snowman has its own icon', () => {
   const crate = prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile)
   const items = crate.prizes[0].oneOf.filter(({ type }) => ['wager', 'order'].includes(type))
-  assert.equal(items.length, 22)
+  assert.equal(items.length, 15)
   for (const item of items) {
     const icon = new URL(`./icons/${iconNames(item, crate)[0]}.svg`, import.meta.url)
     assert.ok(existsSync(icon), `${item.name} has no icon`)
@@ -138,6 +140,24 @@ test('a random booster gets a currency and a size with its own number of matches
   expectRates(boosterSizes, ({ percent, matches }) => `${percent}% for ${matches}`)
   assert.equal(Object.keys(counts).length, boosterCurrencies.length + boosterSizes.length)
   assert.deepEqual(inventory.totals, { 'booster RP': counts.RP, 'booster SL': counts.SL })
+})
+
+test('the Snowman only gives its own booster sizes', () => {
+  const crate = prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile)
+  const random = seededRandom(1)
+  const counts = {}
+  let boosters = 0
+  for (let i = 0; i < 100000; i++) {
+    const [item] = openCrate(crate, newInventory, random).items
+    if (item.type !== 'booster') continue
+    boosters++
+    const key = `${item.percent}% for ${item.matches}`
+    counts[key] = (counts[key] ?? 0) + 1
+  }
+  assert.deepEqual(Object.keys(counts).sort(), ['20% for 10', '30% for 5', '50% for 3'])
+  assert.ok(Math.abs(boosters / 100000 - 1705 / 8260) < 0.01)
+  assert.ok(Math.abs(counts['20% for 10'] / boosters - 0.56) < 0.02)
+  assert.ok(Math.abs(counts['30% for 5'] / boosters - 0.28) < 0.02)
 })
 
 test('a booster keeps the size and currency set in its crate file', () => {

@@ -44,6 +44,14 @@ function prepareItem(item, where) {
       `${where} (booster) needs both "percent" and "matches", or neither.`,
     )
     check(
+      !item.sizes || (!item.percent && item.sizes.length > 0),
+      `${where} (booster) needs either "percent" and "matches" or a list of "sizes", not both.`,
+    )
+    check(
+      (item.sizes ?? []).every((size) => size.percent && size.matches && size.chance > 0),
+      `${where} (booster) needs "percent", "matches" and "chance" in each of its "sizes".`,
+    )
+    check(
       [undefined, 'RP', 'SL'].includes(item.currency),
       `${where} (booster) has the currency "${item.currency}". Use "RP" or "SL", or leave it out.`,
     )

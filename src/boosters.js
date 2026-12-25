@@ -10,13 +10,13 @@ export const boosterCurrencies = [
   { currency: 'SL', chance: 30 },
 ]
 
-// How many matches each booster lasts. The chances here are a guess: the bigger the
-// booster, the rarer it is.
+// The sizes for crates that don't list their own, and how many matches each lasts. The
+// chances here are a guess: the bigger the booster, the rarer it is.
 export const boosterSizes = [
   { percent: 5, matches: 20, chance: 16 },
   { percent: 10, matches: 10, chance: 16 },
   { percent: 15, matches: 10, chance: 14 },
-  { percent: 20, matches: 5, chance: 14 },
+  { percent: 20, matches: 10, chance: 14 },
   { percent: 25, matches: 5, chance: 12 },
   { percent: 50, matches: 3, chance: 10 },
   { percent: 75, matches: 2, chance: 6 },
@@ -31,8 +31,8 @@ export const boosterSizes = [
 // Fills in whatever the crate file leaves open: the currency, and the size together
 // with its number of matches. The item keeps its own chance, which is the chance of
 // getting any booster.
-export function pickBooster(item, random) {
+export function pickBooster({ sizes = boosterSizes, ...item }, random) {
   const currency = item.currency ?? pickWeighted(boosterCurrencies, random).currency
-  const { percent, matches } = item.percent ? item : pickWeighted(boosterSizes, random)
+  const { percent, matches } = item.percent ? item : pickWeighted(sizes, random)
   return { ...item, currency, percent, matches }
 }
