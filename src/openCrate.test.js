@@ -3,10 +3,12 @@ import { existsSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import { categories } from './crates/categories.js'
 import holidayFile from './crates/ge/holiday_ge_2024.js'
+import holidayBoxFile from './crates/ge/holiday_ge_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
 import { newInventory, openCrate } from './openCrate.js'
 
 const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
+const holidayBox = prepareCrate('ge', 'holiday_ge_2026.js', holidayBoxFile)
 
 // Small seeded generator (mulberry32), so the odds test gives the same result every run.
 function seededRandom(seed) {
@@ -59,32 +61,34 @@ test('a regular crate costs one key unless it says otherwise', () => {
   assert.equal(openCrate(crate, newInventory).inventory.spent, 3)
 })
 
-test('Holiday Crate drop rates match the odds', () => {
-  const random = seededRandom(1)
-  const runs = 200000
-  const counts = new Map()
-  const keyOf = ({ type, amount, rank }) => `${type} ${rank ?? amount}`
+for (const crate of [holidayCrate, holidayBox]) {
+  test(`${crate.name} ${crate.year} drop rates match the odds`, () => {
+    const random = seededRandom(1)
+    const runs = 200000
+    const counts = new Map()
+    const keyOf = ({ type, amount, rank }) => `${type} ${rank ?? amount}`
 
-  for (let i = 0; i < runs; i++) {
-    // A new inventory each time keeps the 14-crate guarantee out of the rates.
-    const { items } = openCrate(holidayCrate, newInventory, random)
-    assert.deepEqual(items.slice(0, 2).map(keyOf), ['premium 1', 'silver 120000'])
-    for (const item of items.slice(2)) {
-      counts.set(keyOf(item), (counts.get(keyOf(item)) ?? 0) + 1)
+    for (let i = 0; i < runs; i++) {
+      // A new inventory each time keeps the 14-crate guarantee out of the rates.
+      const { items } = openCrate(crate, newInventory, random)
+      assert.deepEqual(items.slice(0, 2).map(keyOf), ['premium 1', 'silver 120000'])
+      for (const item of items.slice(2)) {
+        counts.set(keyOf(item), (counts.get(keyOf(item)) ?? 0) + 1)
+      }
     }
-  }
 
-  for (const prize of holidayCrate.prizes.slice(2)) {
-    for (const item of prize.oneOf) {
-      const expected = (prize.chance * item.chance) / 100
-      const actual = ((counts.get(keyOf(item)) ?? 0) / runs) * 100
-      assert.ok(
-        Math.abs(actual - expected) < 0.4,
-        `${keyOf(item)}: ${actual}%, not ${expected}%`,
-      )
+    for (const prize of crate.prizes.slice(2)) {
+      for (const item of prize.oneOf) {
+        const expected = (prize.chance * item.chance) / 100
+        const actual = ((counts.get(keyOf(item)) ?? 0) / runs) * 100
+        assert.ok(
+          Math.abs(actual - expected) < 0.4,
+          `${keyOf(item)}: ${actual}%, not ${expected}%`,
+        )
+      }
     }
-  }
-})
+  })
+}
 
 test('the 14th crate has a talisman and a vehicle after 13 without', () => {
   const unlucky = () => 0.999
