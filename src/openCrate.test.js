@@ -5,6 +5,7 @@ import { categories } from './crates/categories.js'
 import holidayFile from './crates/ge/holiday_ge_2024.js'
 import holidayBoxFile from './crates/ge/holiday_ge_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
+import { iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate } from './openCrate.js'
 
 const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
@@ -53,6 +54,42 @@ test('a mistake in a crate file is explained', () => {
   assert.throws(() => makeCrate('regular', [{ type: 'tank' }]), /type "tank"/)
   assert.throws(() => makeCrate('regular', [{ type: 'silver' }]), /needs "amount"/)
   assert.throws(() => prepareCrate('sl', 'test.js', undefined), /export default/)
+})
+
+test('the Silver Lions icon depends on the amount', () => {
+  for (const [amount, icon] of [
+    [500, 'silver_1k'],
+    [1000, 'silver_1k'],
+    [99999, 'silver_1k'],
+    [100000, 'silver_100k'],
+    [999999, 'silver_100k'],
+    [1000000, 'silver_1m'],
+    [5000000, 'silver_1m'],
+  ]) {
+    assert.equal(silverIcon(amount), icon, `${amount} SL`)
+  }
+})
+
+test('each type of reward has an icon', () => {
+  const crate = makeCrate('ge', [decal], { price: 999 })
+  const lastIcon = (item) => iconNames(item, crate).at(-1)
+  for (const type of ['premium', 'gold', 'booster', 'backup', 'talisman', 'item', 'refund', 'milestone']) {
+    const icon = new URL(`./icons/${lastIcon({ type })}.svg`, import.meta.url)
+    assert.ok(existsSync(icon), `${type} has no icon`)
+  }
+  assert.deepEqual(iconNames({ type: 'order', name: 'Be the Best!' }, crate), [
+    'orders/be_the_best',
+    'order',
+  ])
+  assert.deepEqual(iconNames({ type: 'wager', name: 'Wing Breaker' }, crate), [
+    'wagers/wing_breaker',
+    'wager',
+  ])
+  assert.deepEqual(iconNames({ type: 'vehicle', id: 'd_510c' }, crate), [
+    'vehicles/d_510c',
+    'vehicle',
+  ])
+  assert.deepEqual(iconNames({ ...decal, icon: 'my_decal' }, crate), ['my_decal', 'item'])
 })
 
 test('a regular crate costs one key unless it says otherwise', () => {
