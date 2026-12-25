@@ -10,4 +10,5 @@ npm install
 npm run dev
 ```
 
-`npm run build` creates the production site in `dist`.
+`npm run build` creates the production site in `dist`. `npm test` checks the crate
+odds.
