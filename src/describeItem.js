@@ -1,45 +1,47 @@
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
-
-export const formatNumber = (value) => value.toLocaleString('en-US')
-
-export const plural = (count, word) =>
-  `${formatNumber(count)} ${word}${count === 1 ? '' : 's'}`
-
-export const rankName = (rank) => `Rank ${ROMAN[rank]}`
+import { formatNumber, formatPercent, plural, rankName } from './format.js'
 
 // Turns an item from openCrate into the text shown on its card.
-export function describeItem(item) {
+export function describeItem(item, crate) {
   switch (item.type) {
     case 'premium':
       return { kind: 'Premium account', name: plural(item.amount, 'day') }
     case 'silver':
       return { kind: 'Silver Lions', name: `${formatNumber(item.amount)} SL` }
     case 'booster':
-      return { kind: 'Booster', name: '+100% for 3 battles' }
+      return {
+        kind: item.amount === 1 ? 'Booster' : plural(item.amount, 'booster'),
+        name: item.name,
+      }
     case 'backup':
       return { kind: 'Universal backup', name: plural(item.amount, 'backup') }
     case 'talisman':
       return { kind: 'Talisman', name: `${rankName(item.rank)} vehicle talisman` }
     case 'vehicle':
       return {
-        kind: `${item.vehicle.retired ? 'Retired premium' : 'Premium'} vehicle`,
-        name: item.vehicle.name,
-        detail: `${item.vehicle.nation}, ${rankName(item.rank)}`,
+        kind: item.retired ? 'Retired vehicle' : 'Vehicle',
+        name: item.name,
+        detail: [item.nation, item.rank && rankName(item.rank)]
+          .filter(Boolean)
+          .join(', '),
       }
     case 'refund':
       return {
         kind: 'Refund',
-        name: `${formatNumber(item.amount)} GE`,
+        name: crate.category.formatPrice(item.amount),
         detail: `You own every ${rankName(item.rank)} vehicle`,
       }
+    case 'item':
+      return { kind: item.kind, name: item.name }
     case 'milestone':
       return { kind: `Reward for ${item.crates} crates`, name: item.name }
   }
 }
 
-export function describeChance(item) {
+export function describeChance(item, crate) {
   if (item.type === 'milestone') return null
-  if (item.guaranteed) return 'In every crate'
-  if (item.rankChance) return `${item.rankChance}% of these are ${rankName(item.rank)}`
-  return `${item.chance}% chance`
+  if (item.chance === 100) return 'In every crate'
+  const chance = `${formatPercent(item.chance)} chance`
+  // A vehicle picked from a list has the odds of its rank, not odds of its own.
+  const forRank = item.id || item.type === 'refund' ? ` for ${rankName(item.rank)}` : ''
+  return `${crate.odds === 'estimated' ? 'Estimated ' : ''}${chance}${forRank}`
 }

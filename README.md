@@ -11,4 +11,6 @@ npm run dev
 ```
 
 `npm run build` creates the production site in `dist`. `npm test` checks the crate
-odds.
+files and their odds.
+
+To add a crate, see [src/crates/README.md](src/crates/README.md).

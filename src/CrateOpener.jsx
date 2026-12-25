@@ -1,25 +1,27 @@
-import { useEffect, useState } from 'react'
-import { describeChance, describeItem, formatNumber, plural, rankName } from './describeItem.js'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { describeChance, describeItem } from './describeItem.js'
+import { formatNumber, plural } from './format.js'
 import { newInventory, openCrate } from './openCrate.js'
 
 // Matches the length of the crate-open animation in index.css.
 const OPENING_MS = 1200
 
-export default function CrateOpener({ crate }) {
-  const [inventory, setInventory] = useState(newInventory)
+export default function CrateOpener({ crate, inventory, onInventoryChange }) {
   const [items, setItems] = useState([])
   const [opening, setOpening] = useState(false)
 
+  const finishOpening = useEffectEvent(() => {
+    const result = openCrate(crate, inventory)
+    setItems(result.items)
+    onInventoryChange(result.inventory)
+    setOpening(false)
+  })
+
   useEffect(() => {
     if (!opening) return
-    const timer = setTimeout(() => {
-      const result = openCrate(crate, inventory)
-      setItems(result.items)
-      setInventory(result.inventory)
-      setOpening(false)
-    }, OPENING_MS)
+    const timer = setTimeout(() => finishOpening(), OPENING_MS)
     return () => clearTimeout(timer)
-  }, [opening, crate, inventory])
+  }, [opening])
 
   function open() {
     setItems([])
@@ -28,7 +30,7 @@ export default function CrateOpener({ crate }) {
 
   function reset() {
     setItems([])
-    setInventory(newInventory)
+    onInventoryChange(newInventory)
   }
 
   return (
@@ -41,12 +43,15 @@ export default function CrateOpener({ crate }) {
           width="240"
           height="200"
         />
-        <h2>{crate.name}</h2>
+        <h2>
+          {crate.name} {crate.year}
+        </h2>
         <button className="open" onClick={open} disabled={opening}>
-          {opening ? 'Opening…' : `Open for ${formatNumber(crate.price)} GE`}
+          {opening ? 'Opening…' : crate.category.openLabel(crate.price)}
         </button>
         <p className="note">
-          Simulated Golden Eagles, <a href={crate.source}>official odds</a>
+          Simulated, with{' '}
+          {crate.source ? <a href={crate.source}>{crate.odds} odds</a> : `${crate.odds} odds`}
         </p>
       </section>
 
@@ -54,7 +59,7 @@ export default function CrateOpener({ crate }) {
         {items.length > 0 && (
           <ul key={inventory.opened}>
             {items.map((item, index) => (
-              <Drop key={index} item={item} index={index} />
+              <Drop key={index} item={item} index={index} crate={crate} />
             ))}
           </ul>
         )}
@@ -72,9 +77,9 @@ export default function CrateOpener({ crate }) {
   )
 }
 
-function Drop({ item, index }) {
-  const { kind, name, detail } = describeItem(item)
-  const chance = describeChance(item)
+function Drop({ item, index, crate }) {
+  const { kind, name, detail } = describeItem(item, crate)
+  const chance = describeChance(item, crate)
   return (
     <li className={`drop ${item.type}`} style={{ '--index': index }}>
       <span className="kind">{kind}</span>
@@ -85,35 +90,51 @@ function Drop({ item, index }) {
   )
 }
 
+const TOTAL_LABELS = {
+  silver: 'Silver Lions won',
+  premium: 'Premium days',
+  booster: 'Boosters',
+  backup: 'Universal backups',
+  talisman: 'Talismans',
+}
+
+// Lists each collected item once, with how many times it dropped.
+function countCollection(collection, crate) {
+  const entries = new Map()
+  for (const item of collection) {
+    const { kind, name, detail } = describeItem(item, crate)
+    const key = item.id ?? `${kind}|${name}|${detail}`
+    const count = (entries.get(key)?.count ?? 0) + 1
+    entries.set(key, { key, name, detail: detail || kind, count })
+  }
+  return [...entries.values()]
+}
+
 function Inventory({ crate, inventory, onReset, disabled }) {
-  const totals = [
-    ['Golden Eagles spent', inventory.opened * crate.price - inventory.refunded],
-    ['Silver Lions', inventory.silver],
-    ['Premium days', inventory.premium],
-    ['Boosters', inventory.booster],
-    ['Universal backups', inventory.backup],
-    ['Talismans', inventory.talisman],
-    ['Premium vehicles', inventory.vehicles.length],
+  const { opened, spent, totals, collection } = inventory
+  const stats = [
+    [crate.category.spentLabel, spent],
+    ...Object.entries(TOTAL_LABELS)
+      .filter(([type]) => totals[type])
+      .map(([type, label]) => [label, totals[type]]),
   ]
   return (
     <section className="inventory">
-      <h2>{plural(inventory.opened, 'crate')} opened</h2>
+      <h2>{plural(opened, 'crate')} opened</h2>
       <dl>
-        {totals.map(([label, value]) => (
+        {stats.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>{formatNumber(value)}</dd>
           </div>
         ))}
       </dl>
-      {inventory.vehicles.length > 0 && (
-        <ul className="vehicles">
-          {inventory.vehicles.map((vehicle) => (
-            <li key={vehicle.id}>
-              {vehicle.name}{' '}
-              <span>
-                {vehicle.nation}, {rankName(vehicle.rank)}
-              </span>
+      {collection.length > 0 && (
+        <ul className="collection">
+          {countCollection(collection, crate).map(({ key, name, detail, count }) => (
+            <li key={key}>
+              {name}
+              {count > 1 && ` ×${count}`} <span>{detail}</span>
             </li>
           ))}
         </ul>

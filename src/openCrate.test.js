@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
+import { existsSync, readdirSync } from 'node:fs'
 import test from 'node:test'
-import { holidayCrate } from './crates/holidayCrate.js'
+import { categories } from './crates/categories.js'
+import holidayFile from './crates/ge/holiday_ge_2024.js'
+import { prepareCrate } from './crates/prepareCrate.js'
 import { newInventory, openCrate } from './openCrate.js'
 
-const sum = (entries) => entries.reduce((total, { chance }) => total + chance, 0)
+const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
 
 // Small seeded generator (mulberry32), so the odds test gives the same result every run.
 function seededRandom(seed) {
@@ -15,46 +18,70 @@ function seededRandom(seed) {
   }
 }
 
-test('each odds table adds up to 100%', () => {
-  assert.equal(sum(holidayCrate.bonus), 100)
-  assert.equal(sum(holidayCrate.talisman.ranks), 100)
-  assert.equal(sum(holidayCrate.vehicle.ranks), 100)
-})
-
-test('every vehicle rank that can drop has vehicles, each with a unique id', () => {
-  const { pool, ranks } = holidayCrate.vehicle
-  for (const { rank } of ranks) {
-    assert.ok(pool.some((vehicle) => vehicle.rank === rank), `rank ${rank}`)
+for (const { id } of categories) {
+  const folder = new URL(`./crates/${id}/`, import.meta.url)
+  for (const file of readdirSync(folder).filter((name) => name.endsWith('.js'))) {
+    test(`${id}/${file} is a valid crate`, async () => {
+      const module = await import(new URL(file, folder))
+      const crate = prepareCrate(id, file, module.default)
+      const image = new URL(`../public${crate.image}`, import.meta.url)
+      assert.ok(existsSync(image), `public${crate.image} is missing`)
+      openCrate(crate, newInventory)
+    })
   }
-  assert.equal(new Set(pool.map(({ id }) => id)).size, pool.length)
+}
+
+const makeCrate = (category, oneOf, extra) =>
+  prepareCrate(category, 'test.js', {
+    name: 'Test',
+    odds: 'estimated',
+    prizes: [{ oneOf }],
+    ...extra,
+  })
+const decal = { type: 'item', kind: 'Decal', name: 'Test decal' }
+
+test('items without a chance share what is left', () => {
+  const crate = makeCrate('regular', [{ ...decal, chance: 10 }, decal, decal])
+  assert.deepEqual(crate.prizes[0].oneOf.map(({ chance }) => chance), [10, 45, 45])
 })
 
-test('drop rates match the odds', () => {
+test('a mistake in a crate file is explained', () => {
+  assert.throws(() => makeCrate('ge', [decal]), /"price"/)
+  assert.throws(() => makeCrate('regular', [{ ...decal, chance: 90 }]), /add up to 90%/)
+  assert.throws(() => makeCrate('regular', [{ type: 'tank' }]), /type "tank"/)
+  assert.throws(() => makeCrate('regular', [{ type: 'silver' }]), /needs "amount"/)
+  assert.throws(() => prepareCrate('sl', 'test.js', undefined), /export default/)
+})
+
+test('a regular crate costs one key unless it says otherwise', () => {
+  assert.equal(openCrate(makeCrate('regular', [decal]), newInventory).inventory.spent, 1)
+  const crate = makeCrate('regular', [decal], { price: 3 })
+  assert.equal(openCrate(crate, newInventory).inventory.spent, 3)
+})
+
+test('Holiday Crate drop rates match the odds', () => {
   const random = seededRandom(1)
   const runs = 200000
   const counts = new Map()
-  const count = (key) => counts.set(key, (counts.get(key) ?? 0) + 1)
+  const keyOf = ({ type, amount, rank }) => `${type} ${rank ?? amount}`
 
   for (let i = 0; i < runs; i++) {
     // A new inventory each time keeps the 14-crate guarantee out of the rates.
     const { items } = openCrate(holidayCrate, newInventory, random)
-    count(holidayCrate.bonus.indexOf(items[2]))
-    for (const { type, rank } of items.slice(3)) {
-      count(type)
-      count(`${type} ${rank}`)
+    assert.deepEqual(items.slice(0, 2).map(keyOf), ['premium 1', 'silver 120000'])
+    for (const item of items.slice(2)) {
+      counts.set(keyOf(item), (counts.get(keyOf(item)) ?? 0) + 1)
     }
   }
 
-  const check = (key, percent) => {
-    const actual = ((counts.get(key) ?? 0) / runs) * 100
-    assert.ok(Math.abs(actual - percent) < 0.4, `${key}: ${actual}%, not ${percent}%`)
-  }
-  holidayCrate.bonus.forEach((entry, index) => check(index, entry.chance))
-  for (const type of ['talisman', 'vehicle']) {
-    const { chance, ranks } = holidayCrate[type]
-    check(type, chance)
-    for (const entry of ranks) {
-      check(`${type} ${entry.rank}`, (chance * entry.chance) / 100)
+  for (const prize of holidayCrate.prizes.slice(2)) {
+    for (const item of prize.oneOf) {
+      const expected = (prize.chance * item.chance) / 100
+      const actual = ((counts.get(keyOf(item)) ?? 0) / runs) * 100
+      assert.ok(
+        Math.abs(actual - expected) < 0.4,
+        `${keyOf(item)}: ${actual}%, not ${expected}%`,
+      )
     }
   }
 })
@@ -69,23 +96,23 @@ test('the 14th crate has a talisman and a vehicle after 13 without', () => {
     assert.equal(types.includes('vehicle'), crate === 14)
     inventory = result.inventory
   }
-  assert.equal(inventory.sinceTalisman, 0)
-  assert.equal(inventory.sinceVehicle, 0)
+  assert.deepEqual(inventory.misses, [0, 0, 0, 0, 0])
 })
 
 test('owned vehicles never repeat, and a fully owned rank refunds the crate', () => {
   const lucky = () => 0
-  const rankOne = holidayCrate.vehicle.pool.filter(({ rank }) => rank === 1)
+  const pool = holidayCrate.prizes[4].oneOf[0].from
+  const rankOne = pool.filter(({ rank }) => rank === 1)
   let inventory = newInventory
   for (let i = 0; i < rankOne.length; i++) {
     inventory = openCrate(holidayCrate, inventory, lucky).inventory
   }
-  assert.equal(new Set(inventory.vehicles).size, rankOne.length)
+  const owned = inventory.collection.filter(({ type }) => type === 'vehicle')
+  assert.equal(new Set(owned.map(({ id }) => id)).size, rankOne.length)
 
   const { items, inventory: after } = openCrate(holidayCrate, inventory, lucky)
   assert.ok(items.some(({ type, amount }) => type === 'refund' && amount === 999))
-  assert.equal(after.refunded, 999)
-  assert.equal(after.vehicles.length, rankOne.length)
+  assert.equal(after.spent, inventory.spent)
 })
 
 test('milestone rewards arrive on crates 3, 5, 7 and 10 only', () => {
