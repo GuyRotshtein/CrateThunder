@@ -25,9 +25,13 @@ export default function App() {
       {crate ? (
         <>
           <header className="top-bar">
-            <img src={siteLogo} alt="" width="48" height="48" />
+            <a href={homeHref}>
+              <img src={siteLogo} alt={`${siteName} homepage`} width="48" height="48" />
+            </a>
             <span className="site-name">{siteName}</span>
-            <a href={homeHref}>Home</a>
+            <a className="home-link" href={homeHref}>
+              Home
+            </a>
           </header>
           <main>
             <CrateOpener
