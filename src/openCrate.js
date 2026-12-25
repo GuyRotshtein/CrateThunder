@@ -7,7 +7,7 @@ export const newInventory = {
   collection: [],
 }
 
-const COUNTED = ['premium', 'silver', 'booster', 'backup', 'talisman']
+const COUNTED = ['premium', 'silver', 'gold', 'booster', 'backup', 'talisman']
 
 function pickWeighted(entries, random) {
   let roll = random() * 100

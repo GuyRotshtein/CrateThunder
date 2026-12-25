@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { describeChance, describeItem } from './describeItem.js'
 import { formatNumber, plural } from './format.js'
+import { iconFor } from './icons/index.js'
 import { newInventory, openCrate } from './openCrate.js'
 
 // Matches the length of the crate-open animation in index.css.
@@ -82,6 +83,7 @@ function Drop({ item, index, crate }) {
   const chance = describeChance(item, crate)
   return (
     <li className={`drop ${item.type}`} style={{ '--index': index }}>
+      <img src={iconFor(item, crate)} alt="" height="64" />
       <span className="kind">{kind}</span>
       <strong>{name}</strong>
       {detail && <span>{detail}</span>}
@@ -92,6 +94,7 @@ function Drop({ item, index, crate }) {
 
 const TOTAL_LABELS = {
   silver: 'Silver Lions won',
+  gold: 'Golden Eagles won',
   premium: 'Premium days',
   booster: 'Boosters',
   backup: 'Universal backups',

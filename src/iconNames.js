@@ -1,0 +1,51 @@
+// 'Be the Best!' becomes 'be_the_best'.
+const toFileName = (name) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '')
+
+export function silverIcon(amount) {
+  if (amount >= 1_000_000) return 'silver_1m'
+  if (amount >= 100_000) return 'silver_100k'
+  return 'silver_1k'
+}
+
+function refundIcon(item, crate) {
+  switch (crate.category.id) {
+    case 'ge':
+      return 'golden_eagles'
+    case 'sl':
+      return silverIcon(item.amount)
+    default:
+      return 'key'
+  }
+}
+
+function defaultIcons(item, crate) {
+  switch (item.type) {
+    case 'silver':
+      return [silverIcon(item.amount)]
+    case 'gold':
+      return ['golden_eagles']
+    case 'refund':
+      return [refundIcon(item, crate)]
+    case 'wager':
+      return [`wagers/${toFileName(item.name)}`, 'wager']
+    case 'order':
+      return [`orders/${toFileName(item.name)}`, 'order']
+    case 'vehicle':
+      return item.id ? [`vehicles/${item.id}`, 'vehicle'] : ['vehicle']
+    case 'milestone':
+      return ['item']
+    default:
+      return [item.type]
+  }
+}
+
+// The icons that fit an item, best first, as paths in src/icons without the file
+// extension. The later ones stand in while an earlier one has no file yet.
+export function iconNames(item, crate) {
+  const names = defaultIcons(item, crate)
+  return item.icon ? [item.icon, ...names] : names
+}

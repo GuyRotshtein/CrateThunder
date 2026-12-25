@@ -74,11 +74,17 @@ export default {
 | --- | --- |
 | `premium` | `amount` (days) |
 | `silver` | `amount` |
+| `gold` | `amount` (Golden Eagles) |
 | `booster` | `amount`, `name` |
 | `backup` | `amount` |
 | `talisman` | `rank` |
+| `wager` | `name`, such as `'Wing Breaker'` |
+| `order` | `name`, such as `'Blind Hunt'` |
 | `vehicle` | `name`, and optionally `nation` and `rank` |
 | `item` | `kind` (such as `'Decal'`), `name` |
+
+Each reward gets its icon by itself. See [the icon guide](../icons/README.md) for the
+file names and for the names of the wagers and orders.
 
 If the odds are per rank and not per vehicle, give a `vehicle` a `rank` and a `from`
 list. `ge/holiday_ge_2024.js` does this with a list from `pools/`. Vehicles from a list

@@ -7,6 +7,8 @@ export function describeItem(item, crate) {
       return { kind: 'Premium account', name: plural(item.amount, 'day') }
     case 'silver':
       return { kind: 'Silver Lions', name: `${formatNumber(item.amount)} SL` }
+    case 'gold':
+      return { kind: 'Golden Eagles', name: `${formatNumber(item.amount)} GE` }
     case 'booster':
       return {
         kind: item.amount === 1 ? 'Booster' : plural(item.amount, 'booster'),
@@ -16,6 +18,10 @@ export function describeItem(item, crate) {
       return { kind: 'Universal backup', name: plural(item.amount, 'backup') }
     case 'talisman':
       return { kind: 'Talisman', name: `${rankName(item.rank)} vehicle talisman` }
+    case 'wager':
+      return { kind: 'Wager', name: item.name }
+    case 'order':
+      return { kind: 'Order', name: item.name }
     case 'vehicle':
       return {
         kind: item.retired ? 'Retired vehicle' : 'Vehicle',
