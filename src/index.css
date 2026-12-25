@@ -80,49 +80,178 @@ footer,
   font-size: 0.875rem;
 }
 
-nav {
+.intro {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.categories,
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.categories button,
-.choices button {
-  padding: 8px 16px;
-  background: #282c23;
-  color: #eceade;
-}
-
-.choices button {
-  display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.choices img {
-  object-fit: contain;
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.categories button:hover,
-.choices button:hover {
+.site-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.top-bar img {
+  display: block;
+}
+
+.home-link {
+  margin-left: 8px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: #3a4030;
+  text-decoration: none;
+}
+
+.home-link:hover {
+  background: #4a513d;
+}
+
+/* As wide as a full row of tiles. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: min(100%, 814px);
+  margin: 40px auto 0;
+}
+
+.controls input,
+.controls select,
+.sort > button {
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #6b7347;
+  border-radius: 4px;
+  background: #282c23;
+  color: inherit;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.controls input {
+  /* Takes nearly all the spare space, except on lines it isn't on. */
+  flex: 100 1 280px;
+  min-width: 0;
+}
+
+.controls input::placeholder {
+  color: #a9aa9b;
+}
+
+.controls select {
+  flex: 1 1 auto;
+}
+
+.sort {
+  position: relative;
+  flex: 1 0 auto;
+}
+
+.sort > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.sort > button:hover,
+.sort > button[aria-expanded='true'] {
   background: #3a4030;
 }
 
-.categories button[aria-pressed='true'] {
-  background: #eceade;
+.sort ul {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 100%;
+  padding: 4px;
+  border: 1px solid #6b7347;
+  border-radius: 4px;
+  background: #282c23;
+  box-shadow: 0 8px 16px rgb(0 0 0 / 0.5);
+}
+
+.sort li button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 16px 8px 8px;
+  background: none;
+  color: inherit;
+  white-space: nowrap;
+}
+
+/* Keeps the labels lined up with and without the check mark. */
+.sort li span {
+  width: 1.25em;
+}
+
+.sort li button:hover {
+  background: #3a4030;
+}
+
+.sort li button[aria-pressed='true'] {
+  background: #e3a72f;
   color: #1d201a;
 }
 
-.choices button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px #e3a72f;
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  /* Five tiles and the gaps between them. */
+  max-width: calc(5 * 150px + 4 * 16px);
+  margin: 0 auto;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 150px;
+  height: 100%;
+  padding: 12px;
+  border-radius: 4px;
+  background: #282c23;
+  text-decoration: none;
+}
+
+.tile:hover {
+  background: #3a4030;
+}
+
+.tile img {
+  max-width: 100%;
+  margin-bottom: 12px;
+  object-fit: contain;
+}
+
+.tile span {
+  color: #a9aa9b;
+}
+
+.tile .type {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #454b2e;
+  color: #eceade;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .problem {
@@ -401,7 +530,8 @@ nav {
   height: min(96px, 88cqw);
   margin-bottom: 10px;
   object-fit: contain;
-  filter: drop-shadow(0 0 10px var(--accent));
+  /* The reveal animation needs the same functions in the same order. */
+  filter: brightness(1) drop-shadow(0 0 10px var(--accent));
 }
 
 .reward strong {
@@ -424,15 +554,28 @@ nav {
   --accent: #e3a72f;
 }
 
-/* Each reward is a dark shape until its turn. */
-.revealing .reward {
-  animation: reveal 0.35s ease-out backwards;
+/* Each reward is a dark shape until its turn. CrateOpener.jsx sets the speed. */
+.revealing .reward > * {
+  animation: reveal-text var(--duration) var(--delay) backwards;
 }
 
+.revealing .reward > img {
+  animation: reveal var(--duration) var(--delay) ease-in backwards;
+}
+
+/* The glow is hidden too, because its color would give the reward away. */
 @keyframes reveal {
   from {
     opacity: 0.35;
-    filter: brightness(0);
+    filter: brightness(0) drop-shadow(0 0 10px transparent);
+  }
+}
+
+/* The text stays hidden until its reward is almost fully shown. */
+@keyframes reveal-text {
+  from,
+  80% {
+    opacity: 0;
   }
 }
 
@@ -484,7 +627,8 @@ nav {
 
 @media (prefers-reduced-motion: reduce) {
   .crate.opening,
-  .revealing .reward {
+  .revealing .reward > *,
+  .revealing .reward > img {
     animation: none;
   }
 }

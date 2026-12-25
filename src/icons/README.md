@@ -16,7 +16,7 @@ page then uses the `.png` by itself, for example `golden_eagles.png` instead of
 | `booster_sl` | Silver Lions boosters |
 | `backup` | Universal backups |
 | `talisman` | Talismans |
-| `key` | Keys refunded by a regular crate |
+| `key` | Keys refunded by an Update crate |
 | `item` | Decals, decorations and other items |
 | `wager` | Wagers without an icon in `wagers/` |
 | `order` | Orders without an icon in `orders/` |

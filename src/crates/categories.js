@@ -5,6 +5,8 @@ export const categories = [
   {
     id: 'ge',
     name: 'GE crates',
+    // Shown on the crate's tile.
+    label: 'GE',
     formatPrice: (price) => `${formatNumber(price)} GE`,
     openLabel: (price, amount) =>
       `Purchase and consume x${amount} (${formatNumber(price * amount)} GE)`,
@@ -13,6 +15,7 @@ export const categories = [
   {
     id: 'sl',
     name: 'SL crates',
+    label: 'SL',
     // How many crates can be opened at once, unless the crate file sets its own maxOpen.
     defaultMaxOpen: 10,
     formatPrice: (price) => `${formatNumber(price)} SL`,
@@ -22,7 +25,8 @@ export const categories = [
   },
   {
     id: 'regular',
-    name: 'Regular crates',
+    name: 'Update crates',
+    label: 'Update',
     defaultPrice: 1,
     formatPrice: (price) => plural(price, 'key'),
     openLabel: (price, amount) => `Open with ${plural(price * amount, 'key')}`,

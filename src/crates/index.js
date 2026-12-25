@@ -16,7 +16,4 @@ for (const [path, module] of Object.entries(files)) {
   }
 }
 
-// Newest first, then by name.
-crates.sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.name.localeCompare(b.name))
-
 export { categories }

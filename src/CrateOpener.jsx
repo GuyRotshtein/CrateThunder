@@ -9,10 +9,12 @@ import { sortRewards } from './sortRewards.js'
 
 // Matches the length of the crate-open animation in index.css.
 const OPENING_MS = 1200
-// The time between one reward appearing and the next.
-const REVEAL_STEP_MS = 200
-// Matches the length of the reveal animation in index.css.
-const REVEAL_MS = 350
+// How long each reward takes to go from a dark shape to fully shown.
+const REVEAL_MS = 500
+// The pause between one reward being fully shown and the next one starting.
+const REVEAL_PAUSE_MS = 250
+
+const revealDelay = (index) => index * (REVEAL_MS + REVEAL_PAUSE_MS)
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -51,9 +53,7 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
 
   useEffect(() => {
     if (!busy) return
-    const delay = opening
-      ? OPENING_MS
-      : (items.length - 1) * REVEAL_STEP_MS + REVEAL_MS
+    const delay = opening ? OPENING_MS : revealDelay(items.length - 1) + REVEAL_MS
     const timer = setTimeout(() => goOn(), delay)
     return () => clearTimeout(timer)
   }, [busy, opening, items])
@@ -75,7 +75,12 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
           {showRewards ? (
             <ul className={phase === 'revealing' ? 'rewards revealing' : 'rewards'}>
               {items.map((item, index) => (
-                <Reward key={index} item={item} index={index} crate={crate} />
+                <Reward
+                  key={index}
+                  item={item}
+                  delay={revealDelay(index)}
+                  crate={crate}
+                />
               ))}
             </ul>
           ) : (
@@ -130,15 +135,29 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
   )
 }
 
-function Reward({ item, index, crate }) {
+// Keeps the reward being revealed in view when the row is too wide for the screen.
+function scrollToReward(reward) {
+  const row = reward.parentElement
+  const { left, width } = reward.getBoundingClientRect()
+  const rowBox = row.getBoundingClientRect()
+  const offset = left + width / 2 - (rowBox.left + rowBox.width / 2)
+  row.scrollBy({ left: offset, behavior: 'smooth' })
+}
+
+function Reward({ item, delay, crate }) {
   const { kind, name, detail } = describeItem(item, crate)
   const chance = describeChance(item, crate)
   return (
     <li
       className={`reward ${item.type}`}
-      style={{ animationDelay: `${index * REVEAL_STEP_MS}ms` }}
+      style={{ '--delay': `${delay}ms`, '--duration': `${REVEAL_MS}ms` }}
     >
-      <img src={iconFor(item, crate)} alt="" height="96" />
+      <img
+        src={iconFor(item, crate)}
+        alt=""
+        height="96"
+        onAnimationStart={(event) => scrollToReward(event.currentTarget.parentElement)}
+      />
       <strong>{name}</strong>
       <span>{kind}</span>
       {detail && <span>{detail}</span>}
