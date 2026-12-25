@@ -90,8 +90,13 @@ export function prepareCrate(categoryId, file, crate) {
   const category = categories.find(({ id }) => id === categoryId)
   check(crate, 'The file needs "export default { ... }".')
   const price = crate.price ?? category.defaultPrice
+  const maxOpen = crate.maxOpen ?? category.defaultMaxOpen ?? 1
   check(crate.name, 'The crate needs a "name".')
   check(price > 0, 'The crate needs a "price" above 0.')
+  check(
+    Number.isInteger(maxOpen) && maxOpen > 0,
+    'The crate needs a whole number above 0 as its "maxOpen".',
+  )
   check(
     ['official', 'estimated'].includes(crate.odds),
     'The crate needs "odds" set to "official" or "estimated".',
@@ -103,6 +108,7 @@ export function prepareCrate(categoryId, file, crate) {
     id: `${categoryId}/${file.replace(/\.js$/, '')}`,
     category,
     price,
+    maxOpen,
     image: `/crates/${crate.image ?? 'placeholder.svg'}`,
     prizes: crate.prizes.map((prize, index) =>
       preparePrize(prize, `Prize ${index + 1}`),

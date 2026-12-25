@@ -48,6 +48,7 @@ export default {
   name: 'Snowman',
   year: 2026,
   price: 60000,
+  maxOpen: 20,
   // Gaijin published no chances. These come from a player tally, not from Gaijin.
   odds: 'estimated',
   source: 'https://forum.warthunder.com/t/the-snowman-for-silver-lions/372900',

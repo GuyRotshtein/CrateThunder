@@ -8,7 +8,8 @@ import holidayBoxFile from './crates/ge/holiday_ge_2026.js'
 import snowmanFile from './crates/sl/snowman_sl_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
 import { iconNames, silverIcon } from './iconNames.js'
-import { newInventory, openCrate } from './openCrate.js'
+import { newInventory, openCrate, openCrates } from './openCrate.js'
+import { sortRewards } from './sortRewards.js'
 
 const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
 const holidayBox = prepareCrate('ge', 'holiday_ge_2026.js', holidayBoxFile)
@@ -167,6 +168,61 @@ test('a booster keeps the size and currency set in its crate file', () => {
   assert.deepEqual([percent, matches], [100, 3])
   assert.ok(['RP', 'SL'].includes(currency))
   assert.equal(open({ ...fixed, currency: 'SL' }).currency, 'SL')
+})
+
+test('SL crates open up to 10 at once unless the crate says otherwise', () => {
+  const maxOpen = (category, extra) =>
+    makeCrate(category, [decal], { price: 100, ...extra }).maxOpen
+  assert.equal(maxOpen('sl'), 10)
+  assert.equal(maxOpen('sl', { maxOpen: 5 }), 5)
+  assert.equal(maxOpen('ge'), 1)
+  assert.equal(maxOpen('regular'), 1)
+  assert.equal(prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile).maxOpen, 20)
+  assert.throws(() => maxOpen('sl', { maxOpen: 0 }), /"maxOpen"/)
+  assert.throws(() => maxOpen('sl', { maxOpen: 2.5 }), /"maxOpen"/)
+})
+
+test('opening several crates at once is the same as opening them one by one', () => {
+  let random = seededRandom(1)
+  const items = []
+  let inventory = newInventory
+  for (let i = 0; i < 20; i++) {
+    const result = openCrate(holidayCrate, inventory, random)
+    items.push(...result.items)
+    inventory = result.inventory
+  }
+  random = seededRandom(1)
+  assert.deepEqual(openCrates(holidayCrate, newInventory, 20, random), { items, inventory })
+  assert.equal(inventory.opened, 20)
+  assert.equal(inventory.misses.length, holidayCrate.prizes.length)
+})
+
+test('rewards are grouped by type, smallest first', () => {
+  const rewards = [
+    decal,
+    { type: 'backup', amount: 2 },
+    { type: 'silver', amount: 25000 },
+    { type: 'booster', amount: 1, percent: 20 },
+    { type: 'wager', name: 'Wing Breaker' },
+    { type: 'order', name: 'Domination' },
+    { type: 'backup', amount: 1 },
+    { type: 'silver', amount: 10000 },
+    { type: 'order', name: 'Avenger' },
+  ]
+  assert.deepEqual(
+    sortRewards(rewards).map(({ type, name, amount }) => `${type} ${name ?? amount}`),
+    [
+      'silver 10000',
+      'silver 25000',
+      'order Domination',
+      'order Avenger',
+      'wager Wing Breaker',
+      'backup 1',
+      'backup 2',
+      'booster 1',
+      'item Test decal',
+    ],
+  )
 })
 
 test('a regular crate costs one key unless it says otherwise', () => {

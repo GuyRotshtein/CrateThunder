@@ -70,7 +70,7 @@ main {
   flex-direction: column;
   gap: 32px;
   width: 100%;
-  max-width: 960px;
+  max-width: 1880px;
   margin: 0 auto;
 }
 
@@ -135,7 +135,116 @@ nav {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 20px;
+}
+
+.scene {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 400px;
+}
+
+.glow {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.85) 15%,
+    rgb(255 255 255 / 0.6) 40%,
+    rgb(255 255 255 / 0.18) 75%,
+    transparent
+  )
+    center / min(100%, 520px) 100% no-repeat;
+}
+
+/* The shadow is on the outside because clip-path would cut it off. */
+.banner {
+  width: min(100%, 436px);
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.5));
+}
+
+.banner h2 {
+  display: grid;
+  place-items: center;
+  min-height: 68px;
+  padding: 8px 64px;
+  background:
+    linear-gradient(
+      120deg,
+      transparent 8px,
+      #f7d5da 8px 13px,
+      transparent 13px 18px,
+      #f7d5da 18px 23px,
+      transparent 23px 28px,
+      #f7d5da 28px 45px,
+      transparent 45px
+    ),
+    linear-gradient(#d95770, #a02a45);
+  color: #fff;
+  clip-path: polygon(0 0, calc(100% - 38px) 0, 100% 100%, 38px 100%);
+}
+
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 400px);
+}
+
+.amount button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  background: #4d5a5e;
+  color: #fff;
+}
+
+.amount button:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px #64747a;
+  opacity: 0.4;
+}
+
+.amount button:hover:enabled {
+  background: #64747a;
+}
+
+.amount output {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  appearance: none;
+  /* The part up to the thumb is lighter. */
+  background: linear-gradient(to right, #d5d5d5 var(--filled), #7d7d7d var(--filled)) center /
+    100% 6px no-repeat;
+  cursor: grab;
+}
+
+.amount input:active {
+  cursor: grabbing;
+}
+
+/* Browsers ignore a rule that lists another browser's thumb, so each has its own. */
+.amount input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 22px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
+}
+
+.amount input::-moz-range-thumb {
+  width: 18px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
 }
 
 .crate {
@@ -174,84 +283,156 @@ nav {
 }
 
 .open {
-  min-width: 220px;
-  padding: 12px 24px;
-  background: #e3a72f;
-  color: #1d201a;
+  width: min(100%, 436px);
+  padding: 12px 16px;
+  border: 1px solid #a9783f;
+  border-top: 2px solid #ffc872;
+  border-radius: 0;
+  background: linear-gradient(#8f6638, #644522);
+  color: #fff;
   font-size: 1.125rem;
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .open:hover:enabled {
-  background: #f2bd50;
+  background: linear-gradient(#a87a45, #7a562c);
 }
 
-/* Keeps the inventory from jumping while a crate opens. */
-.drops {
-  min-height: 208px;
+.skip,
+.purchase button {
+  min-width: 114px;
+  padding: 6px 16px;
+  border-radius: 0;
+  background: #55656b;
+  color: #fff;
 }
 
-.drops ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+.skip:hover,
+.purchase button:hover {
+  background: #6b7d84;
 }
 
-.drop {
-  --accent: #838c58;
+/* A dark band across the whole screen. */
+.purchase {
+  width: 100%;
+  max-width: none;
+  min-height: 34vh;
+  padding: 32px 24px;
+  border: solid #a9aa9b;
+  border-width: 1px 0;
+  background: rgb(20 22 18 / 0.75);
+  color: #d6d5ca;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+.purchase[open] {
   display: flex;
   flex-direction: column;
-  flex: 0 1 220px;
-  min-height: 208px;
-  padding: 14px;
-  border: 2px solid var(--accent);
-  border-radius: 4px;
-  background: #282c23;
-  overflow-wrap: anywhere;
-  animation: drop-in 0.35s ease-out calc(var(--index) * 0.2s) backwards;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
 }
 
-.drop img {
-  align-self: center;
+.purchase::backdrop {
+  background: rgb(60 68 64 / 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.purchase strong {
+  color: #fff;
+}
+
+.purchase .count {
+  color: #ffdf7e;
+}
+
+.answers {
+  display: flex;
+  gap: 8px;
+}
+
+.spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid #6f706a;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.rewards {
+  display: flex;
+  justify-content: safe center;
+  /* Leaves room for the glow around the icons, which scrolling would cut off. */
+  width: calc(100% + 32px);
+  margin: 0 -16px;
+  padding: 16px;
+  overflow-x: auto;
+}
+
+.reward {
+  --accent: #5fb4d8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* One row that shrinks to fit. Below this minimum, it scrolls sideways instead. */
+  flex: 0 1 130px;
+  min-width: 64px;
+  padding: 0 2px;
+  container-type: inline-size;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+/* The text and icons follow the width of the reward they're in. */
+.reward > * {
   max-width: 100%;
-  margin-bottom: 8px;
+  font-size: clamp(0.6875rem, 11cqw, 0.8125rem);
+}
+
+.reward img {
+  height: min(96px, 88cqw);
+  margin-bottom: 10px;
   object-fit: contain;
+  filter: drop-shadow(0 0 10px var(--accent));
 }
 
-.drop strong {
-  font-size: 1.125rem;
-  line-height: 1.3;
+.reward strong {
+  font-size: clamp(0.6875rem, 13cqw, 0.9375rem);
 }
 
-.drop .kind {
-  color: #c9c9ba;
-  font-size: 0.875rem;
-}
-
-.drop .chance {
-  margin-top: auto;
+.reward .chance {
+  margin-top: 4px;
   color: #a9aa9b;
-  font-size: 0.8125rem;
+  font-size: clamp(0.625rem, 10cqw, 0.75rem);
 }
 
-.drop.talisman,
-.drop.item,
-.drop.milestone {
-  --accent: #7fb0c4;
+.reward.silver {
+  --accent: transparent;
 }
 
-.drop.vehicle,
-.drop.gold,
-.drop.refund {
+.reward.vehicle,
+.reward.gold,
+.reward.refund {
   --accent: #e3a72f;
-  background: #3a321f;
 }
 
-@keyframes drop-in {
+/* Each reward is a dark shape until its turn. */
+.revealing .reward {
+  animation: reveal 0.35s ease-out backwards;
+}
+
+@keyframes reveal {
   from {
-    opacity: 0;
-    transform: translateY(-24px) scale(0.9);
+    opacity: 0.35;
+    filter: brightness(0);
   }
 }
 
@@ -303,7 +484,7 @@ nav {
 
 @media (prefers-reduced-motion: reduce) {
   .crate.opening,
-  .drop {
+  .revealing .reward {
     animation: none;
   }
 }

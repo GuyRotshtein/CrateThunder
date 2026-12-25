@@ -59,6 +59,8 @@ export default {
 
 - `odds`: `'official'` if Gaijin published the chances, `'estimated'` if you chose them.
 - `source`: optional link to where the contents or odds come from.
+- `maxOpen`: the most crates that can be opened at once. SL crates allow 10 without it,
+  and `maxOpen: 20` allows 20. Other crates open one at a time.
 - `prizes`: each entry is rolled separately and gives one item from its `oneOf` list.
   - A `oneOf` list with a single item always gives that item.
   - The chances in a `oneOf` list must add up to 100. Items without a `chance` share

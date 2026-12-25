@@ -1,33 +1,67 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import AmountPicker from './AmountPicker.jsx'
 import { describeChance, describeItem } from './describeItem.js'
 import { formatNumber, plural } from './format.js'
 import { iconFor } from './icons/index.js'
-import { newInventory, openCrate } from './openCrate.js'
+import { newInventory, openCrates } from './openCrate.js'
+import PurchaseDialog from './PurchaseDialog.jsx'
+import { sortRewards } from './sortRewards.js'
 
 // Matches the length of the crate-open animation in index.css.
 const OPENING_MS = 1200
+// The time between one reward appearing and the next.
+const REVEAL_STEP_MS = 200
+// Matches the length of the reveal animation in index.css.
+const REVEAL_MS = 350
+
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function CrateOpener({ crate, inventory, onInventoryChange }) {
+  const [amount, setAmount] = useState(1)
+  // 'idle', then 'confirming', 'opening' and 'revealing' for each purchase.
+  const [phase, setPhase] = useState('idle')
   const [items, setItems] = useState([])
-  const [opening, setOpening] = useState(false)
+  // The inventory from before the last purchase, shown until its rewards are revealed.
+  const [previous, setPrevious] = useState(inventory)
+  const scene = useRef(null)
 
-  const finishOpening = useEffectEvent(() => {
-    const result = openCrate(crate, inventory)
-    setItems(result.items)
+  const opening = phase === 'opening'
+  const busy = opening || phase === 'revealing'
+  const showRewards = items.length > 0 && !opening
+  const shownInventory = phase === 'revealing' ? previous : inventory
+
+  function finishOpening(nextPhase) {
+    const result = openCrates(crate, inventory, amount)
+    setItems(sortRewards(result.items))
+    setPrevious(inventory)
     onInventoryChange(result.inventory)
-    setOpening(false)
+    setPhase(nextPhase)
+  }
+
+  function skip() {
+    if (opening) finishOpening('idle')
+    else setPhase('idle')
+  }
+
+  const goOn = useEffectEvent(() => {
+    if (opening) finishOpening(prefersReducedMotion() ? 'idle' : 'revealing')
+    else setPhase('idle')
   })
 
   useEffect(() => {
-    if (!opening) return
-    const timer = setTimeout(() => finishOpening(), OPENING_MS)
+    if (!busy) return
+    const delay = opening
+      ? OPENING_MS
+      : (items.length - 1) * REVEAL_STEP_MS + REVEAL_MS
+    const timer = setTimeout(() => goOn(), delay)
     return () => clearTimeout(timer)
-  }, [opening])
+  }, [busy, opening, items])
 
-  function open() {
-    setItems([])
-    setOpening(true)
-  }
+  // The rewards appear above the button, which can be out of view on a small screen.
+  useEffect(() => {
+    if (opening) scene.current.scrollIntoView({ block: 'nearest' })
+  }, [opening])
 
   function reset() {
     setItems([])
@@ -37,18 +71,37 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
   return (
     <>
       <section className="opener">
-        <img
-          className={opening ? 'crate opening' : 'crate'}
-          src={crate.image}
-          alt=""
-          width="240"
-          height="200"
-        />
-        <h2>
-          {crate.name} {crate.year}
-        </h2>
-        <button className="open" onClick={open} disabled={opening}>
-          {opening ? 'Opening…' : crate.category.openLabel(crate.price)}
+        <div ref={scene} className={showRewards ? 'scene' : 'scene glow'} aria-live="polite">
+          {showRewards ? (
+            <ul className={phase === 'revealing' ? 'rewards revealing' : 'rewards'}>
+              {items.map((item, index) => (
+                <Reward key={index} item={item} index={index} crate={crate} />
+              ))}
+            </ul>
+          ) : (
+            <img
+              className={opening ? 'crate opening' : 'crate'}
+              src={crate.image}
+              alt=""
+              width="240"
+              height="200"
+            />
+          )}
+        </div>
+        <div className="banner">
+          <h2>
+            {crate.name} {crate.year}
+          </h2>
+        </div>
+        {crate.maxOpen > 1 && !busy && (
+          <AmountPicker amount={amount} max={crate.maxOpen} onChange={setAmount} />
+        )}
+        {/* One button for both, so it keeps the keyboard focus when it changes. */}
+        <button
+          className={busy ? 'skip' : 'open'}
+          onClick={busy ? skip : () => setPhase('confirming')}
+        >
+          {busy ? 'Skip' : crate.category.openLabel(crate.price, amount)}
         </button>
         <p className="note">
           Simulated, with{' '}
@@ -56,36 +109,38 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
         </p>
       </section>
 
-      <div className="drops" aria-live="polite">
-        {items.length > 0 && (
-          <ul key={inventory.opened}>
-            {items.map((item, index) => (
-              <Drop key={index} item={item} index={index} crate={crate} />
-            ))}
-          </ul>
-        )}
-      </div>
+      {phase === 'confirming' && (
+        <PurchaseDialog
+          crate={crate}
+          amount={amount}
+          onConfirm={() => setPhase('opening')}
+          onCancel={() => setPhase('idle')}
+        />
+      )}
 
-      {inventory.opened > 0 && (
+      {shownInventory.opened > 0 && (
         <Inventory
           crate={crate}
-          inventory={inventory}
+          inventory={shownInventory}
           onReset={reset}
-          disabled={opening}
+          disabled={busy}
         />
       )}
     </>
   )
 }
 
-function Drop({ item, index, crate }) {
+function Reward({ item, index, crate }) {
   const { kind, name, detail } = describeItem(item, crate)
   const chance = describeChance(item, crate)
   return (
-    <li className={`drop ${item.type}`} style={{ '--index': index }}>
-      <img src={iconFor(item, crate)} alt="" height="64" />
-      <span className="kind">{kind}</span>
+    <li
+      className={`reward ${item.type}`}
+      style={{ animationDelay: `${index * REVEAL_STEP_MS}ms` }}
+    >
+      <img src={iconFor(item, crate)} alt="" height="96" />
       <strong>{name}</strong>
+      <span>{kind}</span>
       {detail && <span>{detail}</span>}
       {chance && <span className="chance">{chance}</span>}
     </li>
