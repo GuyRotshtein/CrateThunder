@@ -11,7 +11,7 @@ import { sortRewards } from './sortRewards.js'
 const OPENING_MS = 1200
 // How long each reward takes to go from a dark shape to fully shown. The next one
 // starts when it's done.
-const REVEAL_MS = 1500
+const REVEAL_MS = 1000
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
