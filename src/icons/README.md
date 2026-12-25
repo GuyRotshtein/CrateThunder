@@ -2,7 +2,8 @@
 
 Save your icon as a `.png` next to its placeholder `.svg`, with the same name. The
 page then uses the `.png` by itself, for example `golden_eagles.png` instead of
-`golden_eagles.svg`. Icons can be any size and shape. `.webp` and `.jpg` work too.
+`golden_eagles.svg`. Icons can be any size and shape. `.avif`, `.webp` and
+`.jpg` work too.
 
 | Icon | Used for |
 | --- | --- |
@@ -29,7 +30,7 @@ crate file, in lower case with `_` between words: `Wing Breaker` uses
 ## Vehicles
 
 Put these in `vehicles/`, named after the vehicle's `id`, such as `vehicles/d_510c.png`
-for the D.510C. To see the file name for every vehicle in the crates, and which ones
+for the D.510C. To see the name for every vehicle in the crates, and which ones
 you already have:
 
 ```sh

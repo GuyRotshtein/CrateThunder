@@ -1,6 +1,6 @@
 import { iconNames } from '../iconNames.js'
 
-const files = import.meta.glob('./**/*.{svg,jpg,webp,png}', {
+const files = import.meta.glob('./**/*.{svg,jpg,webp,avif,png}', {
   eager: true,
   import: 'default',
   query: '?url&no-inline',
@@ -8,7 +8,7 @@ const files = import.meta.glob('./**/*.{svg,jpg,webp,png}', {
 
 // If an icon has several files, the type listed last wins. That way a real .png
 // takes over from its .svg placeholder.
-const TYPES = ['svg', 'jpg', 'webp', 'png']
+const TYPES = ['svg', 'jpg', 'webp', 'avif', 'png']
 
 const urls = new Map()
 for (const type of TYPES) {

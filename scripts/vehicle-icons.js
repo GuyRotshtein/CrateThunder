@@ -17,7 +17,7 @@ for (const { id } of categories) {
 }
 
 const hasIcon = ({ id }) =>
-  ['png', 'webp', 'jpg', 'svg'].some((type) =>
+  ['png', 'avif', 'webp', 'jpg', 'svg'].some((type) =>
     existsSync(new URL(`../src/icons/vehicles/${id}.${type}`, import.meta.url)),
   )
 
@@ -30,6 +30,6 @@ const found = [...vehicles.values()]
 
 for (const vehicle of found) {
   const { id, name, nation, rank } = vehicle
-  console.log(`${hasIcon(vehicle) ? '[x]' : '[ ]'} ${name} (${nation}, ${rankName(rank)}): ${id}.png`)
+  console.log(`${hasIcon(vehicle) ? '[x]' : '[ ]'} ${name} (${nation}, ${rankName(rank)}): ${id}`)
 }
 console.log(`\n${found.filter(hasIcon).length} of ${found.length} vehicles have an icon.`)
