@@ -80,11 +80,26 @@ export default {
 | `talisman` | `rank` |
 | `wager` | `name`, such as `'Wing Breaker'` |
 | `order` | `name`, such as `'Blind Hunt'` |
-| `vehicle` | `name`, and optionally `nation` and `rank` |
+| `vehicle` | `name`, and optionally `nation`, `rank` and `id` (for its icon) |
 | `item` | `kind` (such as `'Decal'`), `name` |
 
 Each reward gets its icon by itself. See [the icon guide](../icons/README.md) for the
 file names and for the names of the wagers and orders.
+
+To share one chance equally between many items, put them in a list and use `split`.
+`sl/snowman_sl_2026.js` does this:
+
+```js
+import { split } from '../split.js'
+
+const orders = [
+  { type: 'order', name: 'Avenger' },
+  { type: 'order', name: 'Blind Hunt' },
+]
+
+// Then, inside oneOf: 10% for an order, so 5% for each.
+...split(10, orders),
+```
 
 If the odds are per rank and not per vehicle, give a `vehicle` a `rank` and a `from`
 list. `ge/holiday_ge_2024.js` does this with a list from `pools/`. Vehicles from a list

@@ -26,8 +26,12 @@ function pickVehicle({ from, ...item }, crate, collection, random) {
       rank === item.rank && !collection.some((owned) => owned.id === id),
   )
   return available.length > 0
-    ? { ...item, ...available[Math.floor(random() * available.length)] }
-    : { ...item, type: 'refund', amount: crate.price }
+    ? {
+        ...item,
+        ...available[Math.floor(random() * available.length)],
+        oddsForRank: true,
+      }
+    : { ...item, type: 'refund', amount: crate.price, oddsForRank: true }
 }
 
 // Opens one crate. Returns the items it held and the inventory after adding them,

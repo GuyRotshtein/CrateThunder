@@ -48,6 +48,6 @@ export function describeChance(item, crate) {
   if (item.chance === 100) return 'In every crate'
   const chance = `${formatPercent(item.chance)} chance`
   // A vehicle picked from a list has the odds of its rank, not odds of its own.
-  const forRank = item.id || item.type === 'refund' ? ` for ${rankName(item.rank)}` : ''
+  const forRank = item.oddsForRank ? ` for ${rankName(item.rank)}` : ''
   return `${crate.odds === 'estimated' ? 'Estimated ' : ''}${chance}${forRank}`
 }

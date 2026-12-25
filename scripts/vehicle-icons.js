@@ -11,7 +11,8 @@ for (const { id } of categories) {
   for (const file of readdirSync(folder).filter((name) => name.endsWith('.js'))) {
     const { default: crate } = await import(new URL(file, folder))
     for (const item of crate?.prizes?.flatMap(({ oneOf }) => oneOf ?? []) ?? []) {
-      for (const vehicle of item.from ?? []) vehicles.set(vehicle.id, vehicle)
+      const choices = item.from ?? (item.type === 'vehicle' && item.id ? [item] : [])
+      for (const vehicle of choices) vehicles.set(vehicle.id, vehicle)
     }
   }
 }

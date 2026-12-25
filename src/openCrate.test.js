@@ -4,6 +4,7 @@ import test from 'node:test'
 import { categories } from './crates/categories.js'
 import holidayFile from './crates/ge/holiday_ge_2024.js'
 import holidayBoxFile from './crates/ge/holiday_ge_2026.js'
+import snowmanFile from './crates/sl/snowman_sl_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
 import { iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate } from './openCrate.js'
@@ -90,6 +91,16 @@ test('each type of reward has an icon', () => {
     'vehicle',
   ])
   assert.deepEqual(iconNames({ ...decal, icon: 'my_decal' }, crate), ['my_decal', 'item'])
+})
+
+test('every wager and order in the Snowman has its own icon', () => {
+  const crate = prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile)
+  const items = crate.prizes[0].oneOf.filter(({ type }) => ['wager', 'order'].includes(type))
+  assert.equal(items.length, 22)
+  for (const item of items) {
+    const icon = new URL(`./icons/${iconNames(item, crate)[0]}.svg`, import.meta.url)
+    assert.ok(existsSync(icon), `${item.name} has no icon`)
+  }
 })
 
 test('a regular crate costs one key unless it says otherwise', () => {
