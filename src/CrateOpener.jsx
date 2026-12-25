@@ -9,9 +9,12 @@ import { sortRewards } from './sortRewards.js'
 
 // Matches the length of the crate-open animation in index.css.
 const OPENING_MS = 1200
-// How long each reward takes to go from a dark shape to fully shown. The next one
-// starts when it's done.
-const REVEAL_MS = 1000
+// How long each reward takes to go from a dark shape to fully shown.
+const REVEAL_MS = 500
+// The pause between one reward being fully shown and the next one starting.
+const REVEAL_PAUSE_MS = 100
+
+const revealDelay = (index) => index * (REVEAL_MS + REVEAL_PAUSE_MS)
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -50,7 +53,7 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
 
   useEffect(() => {
     if (!busy) return
-    const delay = opening ? OPENING_MS : items.length * REVEAL_MS
+    const delay = opening ? OPENING_MS : revealDelay(items.length - 1) + REVEAL_MS
     const timer = setTimeout(() => goOn(), delay)
     return () => clearTimeout(timer)
   }, [busy, opening, items])
@@ -75,7 +78,7 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
                 <Reward
                   key={index}
                   item={item}
-                  delay={index * REVEAL_MS}
+                  delay={revealDelay(index)}
                   crate={crate}
                 />
               ))}
