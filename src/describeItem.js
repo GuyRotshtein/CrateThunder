@@ -28,7 +28,7 @@ export function describeItem(item, crate) {
       return { kind: 'Order', name: item.name }
     case 'vehicle':
       return {
-        kind: item.retired ? 'Retired vehicle' : 'Vehicle',
+        kind: item.class ?? 'Vehicle',
         name: item.name,
         detail: [item.nation, item.rank && rankName(item.rank)]
           .filter(Boolean)

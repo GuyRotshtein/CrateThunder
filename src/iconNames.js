@@ -35,7 +35,9 @@ function defaultIcons(item, crate) {
     case 'order':
       return [`orders/${toFileName(item.name)}`, 'order']
     case 'vehicle':
-      return item.id ? [`vehicles/${item.id}`, 'vehicle'] : ['vehicle']
+      return item.id
+        ? [`vehicles/large/${item.id}`, `vehicles/${item.id}`, 'vehicle']
+        : ['vehicle']
     case 'booster':
       return [`booster_${item.currency.toLowerCase()}`]
     case 'milestone':
