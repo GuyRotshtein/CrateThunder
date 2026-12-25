@@ -1,18 +1,23 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import AmountPicker from './AmountPicker.jsx'
 import { describeChance, describeItem } from './describeItem.js'
 import { formatNumber, plural } from './format.js'
 import { iconFor } from './icons/index.js'
-import { newInventory, openCrate } from './openCrate.js'
+import { newInventory, openCrates } from './openCrate.js'
+
+// With more rewards than this, their cards are smaller and appear faster.
+const MAX_LARGE_CARDS = 6
 
 // Matches the length of the crate-open animation in index.css.
 const OPENING_MS = 1200
 
 export default function CrateOpener({ crate, inventory, onInventoryChange }) {
   const [items, setItems] = useState([])
+  const [amount, setAmount] = useState(1)
   const [opening, setOpening] = useState(false)
 
   const finishOpening = useEffectEvent(() => {
-    const result = openCrate(crate, inventory)
+    const result = openCrates(crate, inventory, amount)
     setItems(result.items)
     onInventoryChange(result.inventory)
     setOpening(false)
@@ -24,11 +29,6 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
     return () => clearTimeout(timer)
   }, [opening])
 
-  function open() {
-    setItems([])
-    setOpening(true)
-  }
-
   function reset() {
     setItems([])
     onInventoryChange(newInventory)
@@ -37,18 +37,30 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
   return (
     <>
       <section className="opener">
-        <img
-          className={opening ? 'crate opening' : 'crate'}
-          src={crate.image}
-          alt=""
-          width="240"
-          height="200"
-        />
-        <h2>
-          {crate.name} {crate.year}
-        </h2>
-        <button className="open" onClick={open} disabled={opening}>
-          {opening ? 'Opening…' : crate.category.openLabel(crate.price)}
+        <div className="glow">
+          <img
+            className={opening ? 'crate opening' : 'crate'}
+            src={crate.image}
+            alt=""
+            width="240"
+            height="200"
+          />
+        </div>
+        <div className="banner">
+          <h2>
+            {crate.name} {crate.year}
+          </h2>
+        </div>
+        {crate.maxOpen > 1 && (
+          <AmountPicker
+            amount={amount}
+            max={crate.maxOpen}
+            onChange={setAmount}
+            disabled={opening}
+          />
+        )}
+        <button className="open" onClick={() => setOpening(true)} disabled={opening}>
+          {opening ? 'Opening…' : crate.category.openLabel(crate.price, amount)}
         </button>
         <p className="note">
           Simulated, with{' '}
@@ -58,7 +70,12 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
 
       <div className="drops" aria-live="polite">
         {items.length > 0 && (
-          <ul key={inventory.opened}>
+          <ul
+            key={inventory.opened}
+            className={items.length > MAX_LARGE_CARDS ? 'many' : undefined}
+            // The last rewards keep their space, so the page doesn't jump.
+            style={{ visibility: opening ? 'hidden' : undefined }}
+          >
             {items.map((item, index) => (
               <Drop key={index} item={item} index={index} crate={crate} />
             ))}

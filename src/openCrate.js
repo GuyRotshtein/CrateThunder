@@ -70,3 +70,14 @@ export function openCrate(crate, inventory, random = Math.random) {
 
   return { items, inventory: { opened, spent, misses, totals, collection } }
 }
+
+// Opens several crates in a row. Returns every item in the order it dropped.
+export function openCrates(crate, inventory, amount, random = Math.random) {
+  const items = []
+  for (let i = 0; i < amount; i++) {
+    const result = openCrate(crate, inventory, random)
+    items.push(...result.items)
+    inventory = result.inventory
+  }
+  return { items, inventory }
+}

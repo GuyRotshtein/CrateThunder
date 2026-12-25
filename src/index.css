@@ -135,7 +135,112 @@ nav {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 20px;
+}
+
+.glow {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 400px;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.85) 15%,
+    rgb(255 255 255 / 0.6) 40%,
+    rgb(255 255 255 / 0.18) 75%,
+    transparent
+  )
+    center / min(100%, 520px) 100% no-repeat;
+}
+
+/* The shadow is on the outside because clip-path would cut it off. */
+.banner {
+  width: min(100%, 436px);
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.5));
+}
+
+.banner h2 {
+  display: grid;
+  place-items: center;
+  min-height: 68px;
+  padding: 8px 64px;
+  background:
+    linear-gradient(
+      120deg,
+      transparent 8px,
+      #f7d5da 8px 13px,
+      transparent 13px 18px,
+      #f7d5da 18px 23px,
+      transparent 23px 28px,
+      #f7d5da 28px 45px,
+      transparent 45px
+    ),
+    linear-gradient(#d95770, #a02a45);
+  color: #fff;
+  clip-path: polygon(0 0, calc(100% - 38px) 0, 100% 100%, 38px 100%);
+}
+
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 400px);
+}
+
+.amount button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  background: #4d5a5e;
+  color: #fff;
+}
+
+.amount button:hover:enabled {
+  background: #64747a;
+}
+
+.amount output {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  appearance: none;
+  /* The part up to the thumb is lighter. */
+  background: linear-gradient(to right, #d5d5d5 var(--filled), #7d7d7d var(--filled)) center /
+    100% 6px no-repeat;
+  cursor: grab;
+}
+
+.amount input:active {
+  cursor: grabbing;
+}
+
+.amount input:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Browsers ignore a rule that lists another browser's thumb, so each has its own. */
+.amount input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 22px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
+}
+
+.amount input::-moz-range-thumb {
+  width: 18px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%);
 }
 
 .crate {
@@ -174,16 +279,19 @@ nav {
 }
 
 .open {
-  min-width: 220px;
-  padding: 12px 24px;
-  background: #e3a72f;
-  color: #1d201a;
+  width: min(100%, 400px);
+  padding: 12px 16px;
+  border: 1px solid #a9783f;
+  border-top: 2px solid #ffc872;
+  border-radius: 0;
+  background: linear-gradient(#8f6638, #644522);
+  color: #fff;
   font-size: 1.125rem;
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .open:hover:enabled {
-  background: #f2bd50;
+  background: linear-gradient(#a87a45, #7a562c);
 }
 
 /* Keeps the inventory from jumping while a crate opens. */
@@ -210,6 +318,17 @@ nav {
   background: #282c23;
   overflow-wrap: anywhere;
   animation: drop-in 0.35s ease-out calc(var(--index) * 0.2s) backwards;
+}
+
+.many .drop {
+  flex-basis: 150px;
+  min-height: 190px;
+  padding: 10px;
+  animation-delay: calc(var(--index) * 0.06s);
+}
+
+.many .drop strong {
+  font-size: 1rem;
 }
 
 .drop img {
