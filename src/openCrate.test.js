@@ -9,6 +9,7 @@ import snowmanFile from './crates/sl/snowman_sl_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
 import { iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate, openCrates } from './openCrate.js'
+import { sortRewards } from './sortRewards.js'
 
 const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
 const holidayBox = prepareCrate('ge', 'holiday_ge_2026.js', holidayBoxFile)
@@ -194,6 +195,34 @@ test('opening several crates at once is the same as opening them one by one', ()
   assert.deepEqual(openCrates(holidayCrate, newInventory, 20, random), { items, inventory })
   assert.equal(inventory.opened, 20)
   assert.equal(inventory.misses.length, holidayCrate.prizes.length)
+})
+
+test('rewards are grouped by type, smallest first', () => {
+  const rewards = [
+    decal,
+    { type: 'backup', amount: 2 },
+    { type: 'silver', amount: 25000 },
+    { type: 'booster', amount: 1, percent: 20 },
+    { type: 'wager', name: 'Wing Breaker' },
+    { type: 'order', name: 'Domination' },
+    { type: 'backup', amount: 1 },
+    { type: 'silver', amount: 10000 },
+    { type: 'order', name: 'Avenger' },
+  ]
+  assert.deepEqual(
+    sortRewards(rewards).map(({ type, name, amount }) => `${type} ${name ?? amount}`),
+    [
+      'silver 10000',
+      'silver 25000',
+      'order Domination',
+      'order Avenger',
+      'wager Wing Breaker',
+      'backup 1',
+      'backup 2',
+      'booster 1',
+      'item Test decal',
+    ],
+  )
 })
 
 test('a regular crate costs one key unless it says otherwise', () => {

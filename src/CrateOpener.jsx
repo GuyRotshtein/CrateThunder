@@ -5,11 +5,14 @@ import { formatNumber, plural } from './format.js'
 import { iconFor } from './icons/index.js'
 import { newInventory, openCrates } from './openCrate.js'
 import PurchaseDialog from './PurchaseDialog.jsx'
+import { sortRewards } from './sortRewards.js'
 
 // Matches the length of the crate-open animation in index.css.
 const OPENING_MS = 1200
 // The time between one reward appearing and the next.
 const REVEAL_STEP_MS = 200
+// Matches the length of the reveal animation in index.css.
+const REVEAL_MS = 350
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -30,7 +33,7 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
 
   function finishOpening(nextPhase) {
     const result = openCrates(crate, inventory, amount)
-    setItems(result.items)
+    setItems(sortRewards(result.items))
     setPrevious(inventory)
     onInventoryChange(result.inventory)
     setPhase(nextPhase)
@@ -48,16 +51,17 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
 
   useEffect(() => {
     if (!busy) return
-    const delay = opening ? OPENING_MS : items.length * REVEAL_STEP_MS
+    const delay = opening
+      ? OPENING_MS
+      : (items.length - 1) * REVEAL_STEP_MS + REVEAL_MS
     const timer = setTimeout(() => goOn(), delay)
     return () => clearTimeout(timer)
   }, [busy, opening, items])
 
   // The rewards appear above the button, which can be out of view on a small screen.
   useEffect(() => {
-    if (!opening && items.length === 0) return
-    if (scene.current.getBoundingClientRect().top < 0) scene.current.scrollIntoView()
-  }, [opening, items])
+    if (opening) scene.current.scrollIntoView({ block: 'nearest' })
+  }, [opening])
 
   function reset() {
     setItems([])
