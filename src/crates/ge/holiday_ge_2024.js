@@ -3,7 +3,7 @@ import { holidayVehicles } from '../pools/holiday_ge_2024_vehicles.js'
 export default {
   name: 'Holiday Crate',
   year: 2024,
-  image: 'placeholder.svg',
+  image: 'holiday_ge_2024.png',
   price: 999,
   odds: 'official',
   source: 'https://warthunder.com/en/news/9299-the-holiday-crate-for-golden-eagles-en',
