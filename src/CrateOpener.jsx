@@ -10,9 +10,9 @@ import { sortRewards } from './sortRewards.js'
 // Matches the length of the crate-open animation in index.css.
 const OPENING_MS = 1200
 // The time between one reward appearing and the next.
-const REVEAL_STEP_MS = 200
-// Matches the length of the reveal animation in index.css.
-const REVEAL_MS = 350
+const REVEAL_STEP_MS = 300
+// How long each reward takes to light up.
+const REVEAL_MS = 525
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -136,7 +136,10 @@ function Reward({ item, index, crate }) {
   return (
     <li
       className={`reward ${item.type}`}
-      style={{ animationDelay: `${index * REVEAL_STEP_MS}ms` }}
+      style={{
+        animationDelay: `${index * REVEAL_STEP_MS}ms`,
+        animationDuration: `${REVEAL_MS}ms`,
+      }}
     >
       <img src={iconFor(item, crate)} alt="" height="96" />
       <strong>{name}</strong>

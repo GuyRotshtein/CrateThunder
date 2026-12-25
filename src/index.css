@@ -511,9 +511,9 @@ footer,
   --accent: #e3a72f;
 }
 
-/* Each reward is a dark shape until its turn. */
+/* Each reward is a dark shape until its turn. CrateOpener.jsx sets the speed. */
 .revealing .reward {
-  animation: reveal 0.35s ease-out backwards;
+  animation: reveal ease-out backwards;
 }
 
 @keyframes reveal {
