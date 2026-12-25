@@ -1,13 +1,13 @@
 # Adding a crate
 
-1. Create a `.js` file in the folder for its category. The page finds it by itself.
+1. Create a `.js` file in the folder for its category. It gets its own tile on the homepage by itself.
    - `ge/` for crates bought with Golden Eagles
    - `sl/` for crates bought with Silver Lions
    - `regular/` for crates opened with a key
 2. Put its picture in `public/crates/` and write the file name in `image`. Without
    an `image`, the crate shows the placeholder.
 
-If something is missing or the chances don't add up, the page shows what to fix.
+If something is missing or the chances don't add up, the homepage shows what to fix.
 `npm test` checks every crate file too.
 
 ## GE or SL crate

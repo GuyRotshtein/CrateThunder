@@ -9,6 +9,7 @@ import snowmanFile from './crates/sl/snowman_sl_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
 import { iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate, openCrates } from './openCrate.js'
+import { searchCrates } from './searchCrates.js'
 import { sortRewards } from './sortRewards.js'
 
 const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
@@ -298,4 +299,14 @@ test('milestone rewards arrive on crates 3, 5, 7 and 10 only', () => {
     inventory = result.inventory
   }
   assert.deepEqual(rewarded, [3, 5, 7, 10])
+})
+
+test('search finds crates by name, year and category, in any order', () => {
+  const snowman = prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile)
+  const all = [holidayCrate, holidayBox, snowman]
+  assert.deepEqual(searchCrates(all, ' '), all)
+  assert.deepEqual(searchCrates(all, 'SNOW'), [snowman])
+  assert.deepEqual(searchCrates(all, '2026 holiday'), [holidayBox])
+  assert.deepEqual(searchCrates(all, 'sl crates'), [snowman])
+  assert.deepEqual(searchCrates(all, 'nothing'), [])
 })
