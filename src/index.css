@@ -141,15 +141,18 @@ footer,
   flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
+  /* Five tiles and the gaps between them. */
+  max-width: calc(5 * 150px + 4 * 16px);
+  margin: 0 auto;
 }
 
 .tile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 220px;
+  width: 150px;
   height: 100%;
-  padding: 16px;
+  padding: 12px;
   border-radius: 4px;
   background: #282c23;
   text-decoration: none;

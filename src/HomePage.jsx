@@ -53,7 +53,7 @@ function CrateTiles({ category, crates }) {
         {crates.map((crate) => (
           <li key={crate.id}>
             <a className="tile" href={crateHref(crate)}>
-              <img src={crate.image} alt="" width="180" height="150" />
+              <img src={crate.image} alt="" width="120" height="100" />
               <strong>
                 {crate.name} {crate.year}
               </strong>
