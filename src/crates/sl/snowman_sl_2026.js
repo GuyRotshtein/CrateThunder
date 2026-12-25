@@ -38,11 +38,6 @@ const orders = [
   { type: 'order', name: 'Multistrike' },
 ]
 
-const boosters = [
-  { type: 'booster', amount: 1, name: 'Research Points' },
-  { type: 'booster', amount: 1, name: 'Silver Lions' },
-]
-
 const smoke = { type: 'item', kind: 'Aerobatic smoke', name: 'New Year' }
 
 // Turns a count from the tally of 8,260 rewards into a chance in percent.
@@ -69,7 +64,7 @@ export default {
 
         ...split(rate(1190), wagers),
         ...split(rate(969), orders),
-        ...split(rate(1705), boosters),
+        { chance: rate(1705), type: 'booster', amount: 1 },
 
         // The tally has 1,126 backups in all. The split between sizes is a guess.
         { chance: rate(751), type: 'backup', amount: 1 },

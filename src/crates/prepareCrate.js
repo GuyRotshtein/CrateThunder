@@ -5,7 +5,7 @@ const REQUIRED = {
   premium: ['amount'],
   silver: ['amount'],
   gold: ['amount'],
-  booster: ['amount', 'name'],
+  booster: ['amount'],
   backup: ['amount'],
   talisman: ['rank'],
   wager: ['name'],
@@ -32,6 +32,20 @@ function prepareItem(item, where) {
     check(
       !item.from || item.from.some(({ rank }) => rank === item.rank),
       `${where} (vehicle) has no vehicles of rank ${item.rank} in its "from" list.`,
+    )
+  }
+  if (item.type === 'booster') {
+    check(
+      !item.name,
+      `${where} (booster) can't have a "name". Use "percent" and "matches", or leave them out for a random booster.`,
+    )
+    check(
+      Boolean(item.percent) === Boolean(item.matches),
+      `${where} (booster) needs both "percent" and "matches", or neither.`,
+    )
+    check(
+      [undefined, 'RP', 'SL'].includes(item.currency),
+      `${where} (booster) has the currency "${item.currency}". Use "RP" or "SL", or leave it out.`,
     )
   }
   return item

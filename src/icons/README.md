@@ -12,7 +12,8 @@ page then uses the `.png` by itself, for example `golden_eagles.png` instead of
 | `silver_1m` | Silver Lions, 1,000,000 and up |
 | `golden_eagles` | Golden Eagles |
 | `premium` | Premium time |
-| `booster` | Boosters |
+| `booster_rp` | Research Points boosters |
+| `booster_sl` | Silver Lions boosters |
 | `backup` | Universal backups |
 | `talisman` | Talismans |
 | `key` | Keys refunded by a regular crate |

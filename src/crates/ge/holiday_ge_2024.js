@@ -20,7 +20,7 @@ export default {
         { chance: 8, type: 'silver', amount: 250000 },
         { chance: 4, type: 'silver', amount: 500000 },
         { chance: 2, type: 'silver', amount: 1000000 },
-        { chance: 20, type: 'booster', amount: 1, name: '+100% for 3 battles' },
+        { chance: 20, type: 'booster', amount: 1, percent: 100, matches: 3 },
         { chance: 20, type: 'backup', amount: 5 },
       ],
     },

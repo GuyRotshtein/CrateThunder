@@ -25,7 +25,7 @@ export default {
     {
       oneOf: [
         { chance: 60, type: 'silver', amount: 30000 },
-        { chance: 25, type: 'booster', amount: 1, name: '+50% RP for 1 battle' },
+        { chance: 25, type: 'booster', amount: 1, currency: 'RP', percent: 50, matches: 3 },
         { chance: 14, type: 'item', kind: 'Decal', name: 'Example decal' },
         { chance: 1, type: 'vehicle', name: 'Example tank', nation: 'USA', rank: 3 },
       ],
@@ -75,7 +75,7 @@ export default {
 | `premium` | `amount` (days) |
 | `silver` | `amount` |
 | `gold` | `amount` (Golden Eagles) |
-| `booster` | `amount`, `name` |
+| `booster` | `amount`. See [Boosters](#boosters) |
 | `backup` | `amount` |
 | `talisman` | `rank` |
 | `wager` | `name`, such as `'Wing Breaker'` |
@@ -85,6 +85,20 @@ export default {
 
 Each reward gets its icon by itself. See [the icon guide](../icons/README.md) for the
 file names and for the names of the wagers and orders.
+
+## Boosters
+
+`{ chance: 20, type: 'booster', amount: 1 }` gives a random booster. The page picks RP
+or SL, then the size with its number of matches, from the lists in
+[`src/boosters.js`](../boosters.js). Change the `chance` numbers there to make a
+booster more or less common in every crate.
+
+If a crate always gives the same booster, add what is known:
+
+- `percent` and `matches`, such as `percent: 100, matches: 3`
+- `currency`, either `'RP'` or `'SL'`
+
+## Sharing chances
 
 To share one chance equally between many items, put them in a list and use `split`.
 `sl/snowman_sl_2026.js` does this:
