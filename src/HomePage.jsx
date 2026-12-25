@@ -71,13 +71,20 @@ export default function HomePage({ view, onViewChange }) {
           />
         </div>
 
-        {categories.map((category) => (
-          <CrateTiles
-            key={category.id}
-            category={category}
-            crates={found.filter((crate) => crate.category === category)}
-          />
-        ))}
+        <ul className="tiles">
+          {found.map((crate) => (
+            <li key={crate.id}>
+              <a className="tile" href={crateHref(crate)}>
+                <span className="type">{crate.category.label}</span>
+                <img src={crate.image} alt="" width="120" height="100" />
+                <strong>
+                  {crate.name} {crate.year}
+                </strong>
+                <span>{crate.category.formatPrice(crate.price)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
         <p role="status">
           {ofType.length === 0
             ? 'There are no crates of this type yet.'
@@ -85,27 +92,5 @@ export default function HomePage({ view, onViewChange }) {
         </p>
       </main>
     </>
-  )
-}
-
-function CrateTiles({ category, crates }) {
-  if (crates.length === 0) return null
-  return (
-    <section className="category">
-      <h2>{category.name}</h2>
-      <ul className="tiles">
-        {crates.map((crate) => (
-          <li key={crate.id}>
-            <a className="tile" href={crateHref(crate)}>
-              <img src={crate.image} alt="" width="120" height="100" />
-              <strong>
-                {crate.name} {crate.year}
-              </strong>
-              <span>{category.formatPrice(crate.price)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }

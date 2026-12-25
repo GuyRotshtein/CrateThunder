@@ -205,12 +205,6 @@ footer,
   color: #1d201a;
 }
 
-.category {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .tiles {
   display: flex;
   flex-wrap: wrap;
@@ -222,6 +216,7 @@ footer,
 }
 
 .tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -245,6 +240,18 @@ footer,
 
 .tile span {
   color: #a9aa9b;
+}
+
+.tile .type {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: #454b2e;
+  color: #eceade;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .problem {

@@ -333,3 +333,18 @@ test('crates sort by date, price or name in both directions', () => {
   const sorted = sortCrates(years, { by: 'name', descending: false })
   assert.deepEqual(sorted.map(({ year }) => year), [2026, 2024])
 })
+
+test('sorting by price puts GE crates first, then SL, then Update', () => {
+  const [ge, sl, update] = categories
+  const crates = [
+    { name: 'update', price: 1, category: update },
+    { name: 'sl', price: 60000, category: sl },
+    { name: 'ge cheap', price: 100, category: ge },
+    { name: 'sl cheap', price: 50, category: sl },
+    { name: 'ge', price: 999, category: ge },
+  ]
+  const names = (descending) =>
+    sortCrates(crates, { by: 'price', descending }).map(({ name }) => name)
+  assert.deepEqual(names(false), ['ge cheap', 'ge', 'sl cheap', 'sl', 'update'])
+  assert.deepEqual(names(true), ['ge', 'ge cheap', 'sl', 'sl cheap', 'update'])
+})
