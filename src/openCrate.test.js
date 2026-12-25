@@ -312,7 +312,7 @@ test('search finds crates by name, year and category, in any order', () => {
   assert.deepEqual(searchCrates(all, 'nothing'), [])
 })
 
-test('crates sort by date or price in both directions', () => {
+test('crates sort by date, price or name in both directions', () => {
   const names = (crates, by, descending) =>
     sortCrates(crates, { by, descending }).map(({ name }) => name)
   const crates = [
@@ -326,4 +326,10 @@ test('crates sort by date or price in both directions', () => {
   assert.deepEqual(names(crates, 'date', false), ['old', 'a', 'b', 'exact', 'undated'])
   assert.deepEqual(names(crates, 'price', false), ['exact', 'a', 'b', 'undated', 'old'])
   assert.deepEqual(names(crates, 'price', true), ['old', 'undated', 'a', 'b', 'exact'])
+  assert.deepEqual(names(crates, 'name', false), ['a', 'b', 'exact', 'old', 'undated'])
+  assert.deepEqual(names(crates, 'name', true), ['undated', 'old', 'exact', 'b', 'a'])
+
+  const years = [{ name: 'a', year: 2024 }, { name: 'a', year: 2026 }]
+  const sorted = sortCrates(years, { by: 'name', descending: false })
+  assert.deepEqual(sorted.map(({ year }) => year), [2026, 2024])
 })

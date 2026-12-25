@@ -124,8 +124,7 @@ footer,
 }
 
 .controls input,
-.controls select,
-.controls button {
+.controls select {
   height: 48px;
   padding: 0 16px;
   border: 1px solid #6b7347;
@@ -148,26 +147,6 @@ footer,
 
 .controls select {
   flex: 1 1 auto;
-}
-
-.sorts {
-  display: flex;
-  flex: 1 0 auto;
-  gap: 8px;
-}
-
-/* Wide enough for the arrow, so nothing moves when it appears. */
-.sorts button {
-  flex: 1;
-  min-width: 96px;
-}
-
-.sorts button:hover {
-  background: #3a4030;
-}
-
-.sorts button[aria-pressed='true'] {
-  border-color: #e3a72f;
 }
 
 .category {

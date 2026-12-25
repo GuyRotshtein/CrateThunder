@@ -2,11 +2,13 @@
 const dateOf = ({ date, year }) => date ?? (year ? String(year) : '')
 
 const compare = {
+  name: (a, b) => a.name.localeCompare(b.name),
   date: (a, b) => (dateOf(a) < dateOf(b) ? -1 : dateOf(a) > dateOf(b) ? 1 : 0),
   price: (a, b) => a.price - b.price,
 }
 
-// Crates without a date go last in both directions, and equal ones go by name.
+// Crates without a date go last in both date orders. Equal crates go by name, then
+// newest first.
 export function sortCrates(crates, { by, descending }) {
   const direction = descending ? -1 : 1
   const undated = (crate) => (by === 'date' && !dateOf(crate) ? 1 : 0)
@@ -14,6 +16,7 @@ export function sortCrates(crates, { by, descending }) {
     (a, b) =>
       undated(a) - undated(b) ||
       direction * compare[by](a, b) ||
-      a.name.localeCompare(b.name),
+      compare.name(a, b) ||
+      compare.date(b, a),
   )
 }

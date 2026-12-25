@@ -7,28 +7,27 @@ import { crateHref } from './useHash.js'
 const ALL = 'all'
 
 const sorts = [
-  { by: 'date', label: 'Date', up: 'oldest first', down: 'newest first' },
-  { by: 'price', label: 'Price', up: 'lowest first', down: 'highest first' },
+  { id: 'name-up', label: 'Alphabetical: A-Z', by: 'name', descending: false },
+  { id: 'name-down', label: 'Alphabetical: Z-A', by: 'name', descending: true },
+  { id: 'price-down', label: 'Price: highest to lowest', by: 'price', descending: true },
+  { id: 'price-up', label: 'Price: lowest to highest', by: 'price', descending: false },
+  { id: 'date-down', label: 'Date: newest to oldest', by: 'date', descending: true },
+  { id: 'date-up', label: 'Date: oldest to newest', by: 'date', descending: false },
 ]
 
 export const defaultView = {
   search: '',
   type: ALL,
-  sort: { by: 'date', descending: true },
+  sortId: 'date-down',
 }
 
 export default function HomePage({ view, onViewChange }) {
-  const { search, type, sort } = view
+  const { search, type, sortId } = view
   const change = (changes) => onViewChange({ ...view, ...changes })
 
   const ofType = crates.filter(({ category }) => type === ALL || category.id === type)
+  const sort = sorts.find(({ id }) => id === sortId)
   const found = sortCrates(searchCrates(ofType, search), sort)
-
-  // The first click on a sort uses its usual direction and the next ones flip it.
-  const sortBy = (by) =>
-    change({
-      sort: { by, descending: sort.by === by ? !sort.descending : by === 'date' },
-    })
 
   return (
     <>
@@ -64,23 +63,17 @@ export default function HomePage({ view, onViewChange }) {
               </option>
             ))}
           </select>
-          <div className="sorts" role="group" aria-label="Sort by">
-            {sorts.map(({ by, label, up, down }) => {
-              const active = sort.by === by
-              const direction = sort.descending ? down : up
-              return (
-                <button
-                  key={by}
-                  aria-pressed={active}
-                  aria-label={active ? `${label}, ${direction}` : label}
-                  title={active ? `Sorted by ${direction}` : `Sort by ${by}`}
-                  onClick={() => sortBy(by)}
-                >
-                  {label} {active && (sort.descending ? '↓' : '↑')}
-                </button>
-              )
-            })}
-          </div>
+          <select
+            aria-label="Sort by"
+            value={sortId}
+            onChange={(event) => change({ sortId: event.target.value })}
+          >
+            {sorts.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
         </div>
 
         {categories.map((category) => (
