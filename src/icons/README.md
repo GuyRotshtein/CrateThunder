@@ -14,7 +14,7 @@ uploaded by accident. The other types are not ignored.
 | `silver_100k` | Silver Lions, 100,000 to 999,999 |
 | `silver_1m` | Silver Lions, 1,000,000 and up |
 | `golden_eagles` | Golden Eagles |
-| `premium` | Premium time |
+| `items_premium` | Premium time |
 | `booster` | Background of every booster, without the number |
 | `booster_rp` | Research Points, in the bottom right corner of a booster and after its percentage |
 | `booster_sl` | Silver Lions, in the bottom right corner of a booster and after its percentage |
