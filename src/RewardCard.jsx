@@ -5,6 +5,7 @@ import { flagFor } from './flags/index.js'
 import { formatNumber } from './format.js'
 import { picturesFor, smallPicturesFor } from './icons/index.js'
 import Picture from './Picture.jsx'
+import RewardPicture from './RewardPicture.jsx'
 
 // These have a smaller picture in the game, to leave room for their text.
 const SMALL = ['wager', 'order', 'booster', 'backup']
@@ -50,7 +51,11 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
       <strong className={item.rarity === 'Ultra Rare' ? 'title ultra-rare' : 'title'}>
         {title}
       </strong>
-      <Picture className={SMALL.includes(item.type) ? 'small' : 'large'} sources={picturesFor(item, crate)} />
+      <RewardPicture
+        className={SMALL.includes(item.type) ? 'small' : 'large'}
+        item={item}
+        crate={crate}
+      />
       {kind && <p>{kind}</p>}
       {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} />}
       {tags.length > 0 && (

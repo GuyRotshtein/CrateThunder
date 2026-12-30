@@ -1,4 +1,4 @@
-import { iconNames } from '../iconNames.js'
+import { boosterCharacters, iconNames } from '../iconNames.js'
 import { largeWikiPicture, smallWikiPicture } from '../vehicles/pictures.js'
 
 const files = import.meta.glob('./**/*.{svg,jpg,webp,avif,png}', {
@@ -31,6 +31,15 @@ export function picturesFor(item, crate) {
     largeWikiPicture(item.id),
     ...existing(['vehicle']),
   ]
+}
+
+// The pictures of the number on a booster, one per character. There are none if the
+// reward has an `icon` of its own, which is already the whole picture.
+export function numberPicturesFor(item) {
+  if (item.type !== 'booster' || urls.has(item.icon)) return []
+  return boosterCharacters(item.percent)
+    .map((name) => ({ name, src: urls.get(`booster_numbers/${name}`) }))
+    .filter(({ src }) => src)
 }
 
 // The small side view of a vehicle, as in the game's vehicle list.

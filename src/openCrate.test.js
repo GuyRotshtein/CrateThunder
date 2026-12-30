@@ -8,7 +8,7 @@ import holidayBoxFile from './crates/ge/holiday_ge_2026.js'
 import snowmanFile from './crates/sl/snowman_sl_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
 import { describeCard } from './describeCard.js'
-import { iconNames, silverIcon } from './iconNames.js'
+import { boosterCharacters, iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate, openCrates } from './openCrate.js'
 import { searchCrates } from './searchCrates.js'
 import { sortCrates } from './sortCrates.js'
@@ -382,4 +382,13 @@ test('sorting by price puts GE crates first, then SL, then Update', () => {
     sortCrates(crates, { by: 'price', descending }).map(({ name }) => name)
   assert.deepEqual(names(false), ['ge cheap', 'ge', 'sl cheap', 'sl', 'update'])
   assert.deepEqual(names(true), ['ge', 'ge cheap', 'sl', 'sl cheap', 'update'])
+})
+
+test('every booster size has a picture for each character of its number', () => {
+  assert.deepEqual(boosterCharacters(150), ['plus', '1', '5', '0', 'percent'])
+  for (const { percent } of boosterSizes) {
+    for (const name of boosterCharacters(percent)) {
+      assert.ok(existsSync(new URL(`icons/booster_numbers/${name}.svg`, import.meta.url)), name)
+    }
+  }
 })

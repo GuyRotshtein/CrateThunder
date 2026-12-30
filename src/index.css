@@ -662,6 +662,41 @@ footer,
   object-fit: contain;
 }
 
+/* A booster's background with its number on top. RewardPicture.jsx sets where it goes. */
+.booster-picture,
+.reward-card .booster-picture {
+  position: relative;
+  display: block;
+  width: fit-content;
+  align-self: center;
+}
+
+.reward .booster-picture {
+  height: 100%;
+}
+
+.booster-picture > img {
+  display: block;
+  height: 100%;
+}
+
+.booster-picture .number {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  translate: -50% -50%;
+}
+
+.booster-picture .number img {
+  flex: none;
+  max-width: none;
+  height: 100%;
+}
+
+.booster-picture .number .plus {
+  height: 75%;
+}
+
 .reward-card b,
 .reward-card .tag {
   color: #fff;

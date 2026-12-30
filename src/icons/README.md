@@ -15,8 +15,8 @@ uploaded by accident. The other types are not ignored.
 | `silver_1m` | Silver Lions, 1,000,000 and up |
 | `golden_eagles` | Golden Eagles |
 | `premium` | Premium time |
-| `booster_rp` | Research Points boosters |
-| `booster_sl` | Silver Lions boosters |
+| `booster_rp` | Background of Research Points boosters, without the number |
+| `booster_sl` | Background of Silver Lions boosters, without the number |
 | `backup` | Universal backups |
 | `talisman` | Talismans |
 | `key` | Keys refunded by an Update crate |
@@ -24,6 +24,18 @@ uploaded by accident. The other types are not ignored.
 | `wager` | Wagers without an icon in `wagers/` |
 | `order` | Orders without an icon in `orders/` |
 | `vehicle` | Vehicles whose picture can't be loaded |
+
+## Booster numbers
+
+The page draws a booster's number on its background, so there's no picture for each size.
+The number is made of these pictures in `booster_numbers/`:
+
+- `0` to `9`
+- `plus` and `percent`, for the `+` and `%`. Delete the placeholder of one to leave it out.
+
+Crop each picture close to the character, upright, with a transparent background. They are
+all drawn at the same height, except that `plus` is a bit smaller. The place, size and tilt
+of the number are at the top of `src/RewardPicture.jsx`.
 
 ## Wagers and orders
 
