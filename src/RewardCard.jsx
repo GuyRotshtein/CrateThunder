@@ -106,6 +106,7 @@ function VehicleRow({ vehicle }) {
 
 function WagerDetails({ wager }) {
   const {
+    text,
     maxStage,
     failedBattles,
     stake,
@@ -113,10 +114,12 @@ function WagerDetails({ wager }) {
     conditionNote,
     singleBattle,
     rewards,
+    stageRewards,
     requirements,
   } = wager
   return (
     <>
+      {text && <p>{text}</p>}
       {maxStage && (
         <p>
           Max. stage: <b>{maxStage}</b>
@@ -161,6 +164,27 @@ function WagerDetails({ wager }) {
                   <td>{index + 1}</td>
                   <td>{formatNumber(min)}</td>
                   <td>{formatNumber(max)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      {stageRewards && (
+        <>
+          <p className="label">Rewards in GE:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Reward</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stageRewards.map(([stage, reward]) => (
+                <tr key={stage}>
+                  <td>{stage}</td>
+                  <td>{formatNumber(reward)}</td>
                 </tr>
               ))}
             </tbody>

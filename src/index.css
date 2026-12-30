@@ -662,29 +662,36 @@ footer,
   object-fit: contain;
 }
 
-/* A booster's background with its number and currency on top. RewardPicture.jsx sets
+/* A booster, order or wager, with its parts on top of a background. RewardPicture.jsx sets
    where they go. */
-.booster-picture,
-.reward-card .booster-picture {
+.layered-picture,
+.reward-card .layered-picture {
   position: relative;
   display: block;
   width: fit-content;
   align-self: center;
 }
 
-.reward .booster-picture {
+.reward .layered-picture {
   height: 100%;
 }
 
-.booster-picture > img {
+.layered-picture > img {
   display: block;
   height: 100%;
 }
 
-.booster-picture .part {
+.layered-picture .part {
   position: absolute;
   max-width: none;
   translate: -50% -50%;
+}
+
+.layered-picture svg {
+  position: absolute;
+  inset: 0;
+  fill: #8c1f0e;
+  font-weight: 500;
 }
 
 .reward-card b,

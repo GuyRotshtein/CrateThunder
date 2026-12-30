@@ -10,9 +10,11 @@ import { prepareCrate } from './crates/prepareCrate.js'
 import { describeCard } from './describeCard.js'
 import { boosterCharacters, iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate, openCrates } from './openCrate.js'
+import { orders } from './orders.js'
 import { searchCrates } from './searchCrates.js'
 import { sortCrates } from './sortCrates.js'
 import { sortRewards } from './sortRewards.js'
+import { wagers } from './wagers.js'
 import vehicles from './vehicles/vehicles.json' with { type: 'json' }
 
 const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
@@ -127,11 +129,12 @@ test('each type of reward has an icon', () => {
     assert.ok(existsSync(icon), `${currency} booster has no icon`)
   }
   assert.deepEqual(iconNames({ type: 'order', name: 'Be the Best!' }, crate), [
-    'orders/be_the_best',
+    'orders/items_orders_bg',
     'order',
   ])
+  assert.deepEqual(iconNames({ type: 'order', name: 'Unknown' }, crate), ['order'])
   assert.deepEqual(iconNames({ type: 'wager', name: 'Wing Breaker' }, crate), [
-    'wagers/wing_breaker',
+    'wagers/wager_background',
     'wager',
   ])
   assert.deepEqual(iconNames({ type: 'vehicle', id: 'd_510c' }, crate), [
@@ -149,6 +152,20 @@ test('every wager and order in the Snowman has its own icon', () => {
   for (const item of items) {
     const icon = new URL(`./icons/${iconNames(item, crate)[0]}.svg`, import.meta.url)
     assert.ok(existsSync(icon), `${item.name} has no icon`)
+  }
+})
+
+test('every wager has an icon to put on the medal', () => {
+  for (const [name, { icon }] of Object.entries(wagers)) {
+    assert.ok(existsSync(new URL(`./icons/wagers/${icon}.svg`, import.meta.url)), name)
+  }
+})
+
+test('every order has its own icon to put on the star', () => {
+  const icons = Object.values(orders).map(({ icon }) => icon)
+  assert.equal(new Set(icons).size, icons.length)
+  for (const icon of icons) {
+    assert.ok(existsSync(new URL(`./icons/orders/${icon}.svg`, import.meta.url)), icon)
   }
 })
 

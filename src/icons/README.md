@@ -22,8 +22,10 @@ uploaded by accident. The other types are not ignored.
 | `talisman` | Talismans |
 | `key` | Keys refunded by an Update crate |
 | `item` | Decals, decorations and other items |
-| `wager` | Wagers without an icon in `wagers/` |
-| `order` | Orders without an icon in `orders/` |
+| `items_warpoints` | Silver Lions, to put on other pictures such as wagers |
+| `items_eagles` | Golden Eagles, to put on other pictures such as wagers |
+| `wager` | Wagers that aren't in `src/wagers.js` |
+| `order` | Orders that aren't in `src/orders.js` |
 | `vehicle` | Vehicles whose picture can't be loaded |
 
 ## Boosters
@@ -38,11 +40,40 @@ these pictures in `digits/`, named like the game's own files:
 They are already tilted, and the page only places them. The place and size of every part
 are at the top of `src/RewardPicture.jsx`.
 
-## Wagers and orders
+## Orders
 
-`wagers/` and `orders/` have one icon for each type. The file name is the name in the
-crate file, in lower case with `_` between words: `Wing Breaker` uses
-`wagers/wing_breaker`. To add a type, add an icon with its name.
+An order is the star `items_orders_bg` with an icon on it, both in `orders/` and named like
+the game's own files:
+
+| Icon | Order |
+| --- | --- |
+| `items_orders_ace` | AAA |
+| `items_orders_bomberman` | Antimech |
+| `items_orders_revenge` | Avenger |
+| `items_orders_score` | Be the Best! |
+| `items_orders_rus_roulette` | Blind Hunt |
+| `items_orders_streaks_master` | Domination |
+| `items_orders_universal` | Jack of All Trades |
+| `items_orders_rocketman` | Multistrike |
+
+`icon` in `src/orders.js` sets which order gets which icon.
+
+## Wagers
+
+A wager is the medal `wager_background` with an icon on its ribbon, both in `wagers/` and
+named like the game's own files, and above the hands what it pays:
+
+| Icon | Wager |
+| --- | --- |
+| `wager_wins` | Battle Victory |
+| `wager_kills` | Destroy 5 Units, Destroy 10 Units, The Best Squad, Wing Breaker, Golden Battles |
+| `wager_streaks_fighter` | Hero of the Sky, Unstoppable |
+| `wager_streaks_bomber` | Thunderer |
+| `wager_streaks_mission_maker` | Mission Maker |
+| `wager_streaks_wingman` | Wingman |
+
+`icon` in `src/wagers.js` sets which wager gets which icon, and `currency: 'GE'` makes it
+show Golden Eagles instead of Silver Lions.
 
 ## Vehicles
 
