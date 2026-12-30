@@ -29,14 +29,14 @@ uploaded by accident. The other types are not ignored.
 ## Boosters
 
 The page puts a booster together from `booster`, its number, and `booster_rp` or
-`booster_sl`, so there's no picture for each size. The number is made of these pictures in `digits/`:
+`booster_sl`, so there's no picture for each size. The number is made of
+these pictures in `digits/`, named like the game's own files:
 
-- `digit_0` to `digit_9`, upright and 150 pixels high. Only the top 108 pixels are shown,
-  because the game's pictures have a reflection below the digit.
-- `item_plus` and `item_percent`, for the `+` and `%`, already tilted.
+- `item_num_0` to `item_num_9`
+- `item_plus` and `item_percent`, for the `+` and `%`
 
-The place and size of the number and the corner icon are at the top of
-`src/RewardPicture.jsx`.
+They are already tilted, and the page only places them. The place and size of every part
+are at the top of `src/RewardPicture.jsx`.
 
 ## Wagers and orders
 

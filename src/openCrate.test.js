@@ -387,9 +387,9 @@ test('sorting by price puts GE crates first, then SL, then Update', () => {
 test('every booster size has a picture for each character of its number', () => {
   assert.deepEqual(boosterCharacters(150), [
     'item_plus',
-    'digit_1',
-    'digit_5',
-    'digit_0',
+    'item_num_1',
+    'item_num_5',
+    'item_num_0',
     'item_percent',
   ])
   for (const { percent } of boosterSizes) {

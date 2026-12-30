@@ -50,7 +50,7 @@ function defaultIcons(item, crate) {
 // The characters of a booster's number, as file names in src/icons/digits.
 export const boosterCharacters = (percent) => [
   'item_plus',
-  ...[...String(percent)].map((digit) => `digit_${digit}`),
+  ...[...String(percent)].map((digit) => `item_num_${digit}`),
   'item_percent',
 ]
 

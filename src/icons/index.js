@@ -40,9 +40,7 @@ export function boosterPartsFor(item) {
   if (item.type !== 'booster' || urls.has(item.icon)) return null
   return {
     currency: urls.get(`booster_${item.currency.toLowerCase()}`),
-    number: boosterCharacters(item.percent)
-      .map((name) => ({ name, src: urls.get(`digits/${name}`) }))
-      .filter(({ src }) => src),
+    number: boosterCharacters(item.percent).map((name) => urls.get(`digits/${name}`)),
   }
 }
 
