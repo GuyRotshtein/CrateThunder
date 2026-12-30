@@ -27,6 +27,8 @@ function defaultIcons(item, crate) {
   switch (item.type) {
     case 'silver':
       return [silverIcon(item.amount)]
+    case 'premium':
+      return ['items_premium']
     case 'gold':
       return ['golden_eagles']
     case 'refund':
