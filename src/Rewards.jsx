@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { describeChance, describeItem } from './describeItem.js'
 import { flagFor } from './flags/index.js'
+import { currencyIconFor } from './icons/index.js'
 import RewardCard from './RewardCard.jsx'
 import RewardPicture from './RewardPicture.jsx'
 
@@ -70,6 +71,7 @@ function Reward({
   const revealed = shown || !revealing
   const { kind, name, detail } = describeItem(item, crate)
   const chance = describeChance(item, crate)
+  const currencyIcon = currencyIconFor(item)
   const flag = item.type === 'vehicle' && flagFor(item.nation)
 
   // A pinned card stays when the mouse moves, which also happens right after a tap.
@@ -111,8 +113,11 @@ function Reward({
         <strong>
           {flag && <img className="flag" src={flag} alt={item.nation} />}
           {name}
+          {currencyIcon && (
+            <img className="currency" src={currencyIcon} alt={item.currency ?? 'SL'} />
+          )}
         </strong>
-        <span>{kind}</span>
+        {kind && <span>{kind}</span>}
         {detail && item.type !== 'vehicle' && <span>{detail}</span>}
         {chance && <span className="chance">{chance}</span>}
       </button>

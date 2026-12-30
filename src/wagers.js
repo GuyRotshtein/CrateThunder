@@ -124,7 +124,7 @@ export const wagers = {
   },
   Unstoppable: {
     icon: 'wager_streaks_fighter',
-    title: '“Unstoppable” wager',
+    title: '"Unstoppable" wager',
     maxStage: 10,
     failedBattles: 6,
     stake: [0, 10000],
