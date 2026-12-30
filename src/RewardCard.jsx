@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { describeCard } from './describeCard.js'
 import { flagFor } from './flags/index.js'
 import { formatNumber } from './format.js'
-import { picturesFor, sidePicturesFor } from './icons/index.js'
+import { marketIcon, picturesFor, sidePicturesFor, typeIconFor } from './icons/index.js'
 import Picture from './Picture.jsx'
 import { rarityClass } from './rarity.js'
 import RewardPicture from './RewardPicture.jsx'
@@ -29,7 +29,7 @@ function place(card, anchor) {
 // opened with a tap or the keyboard, and can be scrolled.
 export default function RewardCard({ id, item, crate, anchor, pinned }) {
   const card = useRef(null)
-  const { title, kind, lines, amount, tags, wager } = describeCard(item, crate)
+  const { title, kind, coupon, lines, amount, tags, wager } = describeCard(item, crate)
 
   useLayoutEffect(() => {
     const update = () => place(card.current, anchor.current)
@@ -51,7 +51,7 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
       ref={card}
       id={id}
       role="tooltip"
-      className={pinned ? 'reward-card pinned' : 'reward-card'}
+      className={['reward-card', pinned && 'pinned', coupon && 'coupon'].filter(Boolean).join(' ')}
     >
       <strong className={`title ${rarityClass(item)}`}>
         {title}
@@ -61,11 +61,25 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
         item={item}
         crate={crate}
       />
+      {coupon && (
+        <>
+          <p className="market">
+            <img src={marketIcon} alt="" />
+            This coupon can be sold on Marketplace
+          </p>
+          <p className="label">{coupon.text}</p>
+        </>
+      )}
+      {coupon?.name && (
+        <p className={`coupon-item ${rarityClass(item)}`}>
+          <img src={typeIconFor(item)} alt="" />
+          {coupon.name}
+        </p>
+      )}
       {kind && <p>{kind}</p>}
-      {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} />}
-      {item.type === 'skin' && item.vehicle && <VehicleRow vehicle={item.vehicle} />}
+      {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} showClass={!coupon} />}
       {tags.length > 0 && (
-        <p>
+        <p className="tags">
           Tags:{' '}
           {tags.map((tag, index) => (
             <span key={tag}>
@@ -92,7 +106,7 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
   )
 }
 
-function VehicleRow({ vehicle }) {
+function VehicleRow({ vehicle, showClass }) {
   const flag = flagFor(vehicle.nation)
   return (
     <div className="vehicle-row">
@@ -105,7 +119,7 @@ function VehicleRow({ vehicle }) {
           {vehicle.battleRating?.toFixed(1)}
         </span>
       </div>
-      <span>{vehicle.class}</span>
+      {showClass && <span>{vehicle.class}</span>}
     </div>
   )
 }

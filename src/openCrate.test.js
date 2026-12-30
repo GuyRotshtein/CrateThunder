@@ -388,7 +388,10 @@ test('a skin is named after its vehicle', () => {
   const open = (item) => openCrate(makeCrate('regular', [item]), newInventory).items[0]
   const skin = open({ type: 'skin', vehicle: 'us_t25', name: 'Tomcat' })
   assert.deepEqual(describeItem(skin, wtcsTrophy), { kind: 'T25 camouflage', name: '“Tomcat”' })
-  assert.equal(describeCard(skin, wtcsTrophy).title, 'T25 — “Tomcat”')
+  const card = describeCard(skin, wtcsTrophy)
+  assert.equal(card.title, `Coupon "T25 'Tomcat'"`)
+  assert.equal(card.coupon.name, `T25 'Tomcat'`)
+  assert.deepEqual(card.tags, ['Uncommon', 'User-generated'])
   assert.throws(() => open({ type: 'skin', name: 'Tomcat' }), /needs "vehicle"/)
   assert.equal(skin.rarity, 'Uncommon')
   assert.equal(couponName(skin), `Coupon "T25 'Tomcat'"`)

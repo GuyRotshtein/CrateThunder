@@ -46,7 +46,7 @@ function prepareItem(rawItem, where) {
       item.vehicle || item.thumb || item.picture,
       `${where} (skin) needs "vehicle", or a "thumb" or "picture" while you don't know it.`,
     )
-    item = { rarity: 'Uncommon', ...item }
+    item = { rarity: 'Uncommon', tags: ['User-generated'], ...item }
     if (item.vehicle) item.vehicle = fillVehicle(item.vehicle, where)
   }
   const required = REQUIRED[item.type]

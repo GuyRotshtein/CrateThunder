@@ -920,15 +920,15 @@ footer,
 }
 
 .rarity-uncommon {
-  --rarity: #35c14d;
+  --rarity: #28cc56;
 }
 
 .rarity-rare {
-  --rarity: #4aa3f0;
+  --rarity: #4281ff;
 }
 
 .rarity-ultra-rare {
-  --rarity: #dc6ce8;
+  --rarity: #d52ad0;
 }
 
 .reward-card [class*='rarity-'] {
@@ -948,6 +948,43 @@ footer,
   height: 88px;
   margin: 8px 0;
   object-fit: contain;
+}
+
+/* A coupon has the wide picture and the spacing of the game's card. */
+.reward-card.coupon {
+  width: min(370px, calc(100vw - 16px));
+}
+
+.coupon .large {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.coupon .market,
+.coupon .coupon-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.coupon .market {
+  color: #fbe492;
+}
+
+.coupon .market img {
+  height: 16px;
+}
+
+.coupon .coupon-item {
+  margin: 4px 0;
+}
+
+.coupon .coupon-item img {
+  height: 20px;
+}
+
+.coupon .tags {
+  margin: 8px 0;
 }
 
 /* A booster, order or wager, with its parts on top of a background. RewardPicture.jsx sets

@@ -48,6 +48,9 @@ export function picturesFor(item, crate) {
   ]
 }
 
+// Shown on coupons, next to the text about the Market.
+export const marketIcon = urls.get('items_marketplace')
+
 // What goes on a booster's background: the icon of its currency, and its number as one
 // picture per character. Nothing does if the reward has an `icon` of its own, which is
 // already the whole picture.

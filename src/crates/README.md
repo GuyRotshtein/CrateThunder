@@ -127,6 +127,8 @@ run `npm run add-vehicles`. See [the vehicle guide](../vehicles/README.md).
   `public/skins/`. Without it they load the big one, which is slower.
 - Skins are `'Uncommon'` (green) unless you set another `rarity`. Vehicles in a trophy are
   `'Ultra Rare'` (purple).
+- Every skin has the tag `'User-generated'`. For more, list them all, as in
+  `tags: ['Fictional', 'User-generated']`.
 - `name` and `vehicle` can be left out while you don't know them. The page then says that
   the name is missing.
 

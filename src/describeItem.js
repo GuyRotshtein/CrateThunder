@@ -57,14 +57,17 @@ export function describeItem(item, crate) {
   }
 }
 
+// The full name of a skin, like in the game: Mi-24D 'Dazzler'.
+export const skinName = ({ vehicle, name }) =>
+  [vehicle?.name, name ? `'${name}'` : vehicle ? 'camouflage' : 'Camouflage']
+    .filter(Boolean)
+    .join(' ')
+
 // What a coupon says, worded like in the game.
 export function couponName(item) {
   switch (item.type) {
     case 'skin':
-      if (!item.vehicle) return 'Coupon "Camouflage" (name missing)'
-      return item.name
-        ? `Coupon "${item.vehicle.name} '${item.name}'"`
-        : `Coupon "${item.vehicle.name} camouflage" (name missing)`
+      return `Coupon "${skinName(item)}"${item.name ? '' : ' (name missing)'}`
     case 'vehicle':
       return `Coupon "${item.name} (${item.nation})"`
     default:
