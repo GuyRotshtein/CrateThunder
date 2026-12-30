@@ -9,7 +9,7 @@ export async function crateVehicleIds() {
     for (const file of readdirSync(folder).filter((name) => name.endsWith('.js'))) {
       const { default: crate } = await import(new URL(file, folder))
       for (const item of crate?.prizes?.flatMap(({ oneOf }) => oneOf ?? []) ?? []) {
-        if (item.type === 'skin') ids.add(item.vehicle)
+        if (item.type === 'skin' && item.vehicle) ids.add(item.vehicle)
         if (item.type !== 'vehicle') continue
         for (const vehicle of item.from ?? [item]) {
           const id = typeof vehicle === 'string' ? vehicle : vehicle.id

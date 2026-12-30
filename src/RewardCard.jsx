@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom'
 import { describeCard } from './describeCard.js'
 import { flagFor } from './flags/index.js'
 import { formatNumber } from './format.js'
-import { picturesFor, smallPicturesFor } from './icons/index.js'
+import { picturesFor, sidePicturesFor } from './icons/index.js'
 import Picture from './Picture.jsx'
+import { rarityClass } from './rarity.js'
 import RewardPicture from './RewardPicture.jsx'
 
 // These have a smaller picture in the game, to leave room for their text.
@@ -52,7 +53,7 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
       role="tooltip"
       className={pinned ? 'reward-card pinned' : 'reward-card'}
     >
-      <strong className={item.rarity === 'Ultra Rare' ? 'title ultra-rare' : 'title'}>
+      <strong className={`title ${rarityClass(item)}`}>
         {title}
       </strong>
       <RewardPicture
@@ -62,14 +63,14 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
       />
       {kind && <p>{kind}</p>}
       {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} />}
-      {item.type === 'skin' && <VehicleRow vehicle={item.vehicle} />}
+      {item.type === 'skin' && item.vehicle && <VehicleRow vehicle={item.vehicle} />}
       {tags.length > 0 && (
         <p>
           Tags:{' '}
           {tags.map((tag, index) => (
             <span key={tag}>
               {index > 0 && ', '}
-              <span className={tag === 'Ultra Rare' ? 'ultra-rare' : 'tag'}>{tag}</span>
+              <span className={tag === item.rarity ? rarityClass(item) : 'tag'}>{tag}</span>
             </span>
           ))}
         </p>
@@ -97,7 +98,7 @@ function VehicleRow({ vehicle }) {
     <div className="vehicle-row">
       {flag && <img className="flag" src={flag} alt={vehicle.nation} />}
       <div className="slot">
-        <Picture sources={smallPicturesFor(vehicle)} />
+        <Picture sources={sidePicturesFor(vehicle)} />
         <span>
           {vehicle.name}
           <br />

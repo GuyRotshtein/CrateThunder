@@ -24,6 +24,8 @@ uploaded by accident. The other types are not ignored.
 | `item` | Decals, decorations and other items |
 | `items_warpoints` | Silver Lions, after an amount and on other pictures such as wagers |
 | `items_eagles` | Golden Eagles, to put on other pictures such as wagers |
+| `item_type_skin` | Skin coupons, before their name |
+| `item_type_blueprints` | Vehicle coupons, before their name |
 | `wager` | Wagers that aren't in `src/wagers.js` |
 | `order` | Orders that aren't in `src/orders.js` |
 | `vehicle` | Vehicles whose picture can't be loaded |

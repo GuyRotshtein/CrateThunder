@@ -46,11 +46,29 @@ export function describeItem(item, crate) {
         detail: `You own every ${rankName(item.rank)} vehicle`,
       }
     case 'skin':
-      return { kind: `${item.vehicle.name} camouflage`, name: `“${item.name}”` }
+      return {
+        kind: item.vehicle ? `${item.vehicle.name} camouflage` : 'Camouflage',
+        name: item.name ? `“${item.name}”` : 'Name missing',
+      }
     case 'item':
       return { kind: item.kind, name: item.name }
     case 'milestone':
       return { kind: `Reward for ${item.crates} crates`, name: item.name }
+  }
+}
+
+// What a coupon says, worded like in the game.
+export function couponName(item) {
+  switch (item.type) {
+    case 'skin':
+      if (!item.vehicle) return 'Coupon "Camouflage" (name missing)'
+      return item.name
+        ? `Coupon "${item.vehicle.name} '${item.name}'"`
+        : `Coupon "${item.vehicle.name} camouflage" (name missing)`
+    case 'vehicle':
+      return `Coupon "${item.name} (${item.nation})"`
+    default:
+      return `Coupon "${item.name}" ${item.kind?.toLowerCase() ?? ''}`.trim()
   }
 }
 

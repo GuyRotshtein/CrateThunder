@@ -118,7 +118,9 @@ function titleOf(item, crate) {
     case 'vehicle':
       return item.nation ? `${item.name} (${item.nation})` : item.name
     case 'skin':
-      return `${item.vehicle.name} — “${item.name}”`
+      return [item.vehicle?.name, item.name ? `“${item.name}”` : 'Name missing']
+        .filter(Boolean)
+        .join(' — ')
     default:
       return item.name
   }

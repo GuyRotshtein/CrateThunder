@@ -5,22 +5,25 @@ import { categories } from './crates/categories.js'
 import { boosterCurrencies, boosterSizes } from './boosters.js'
 import holidayFile from './crates/ge/holiday_ge_2024.js'
 import holidayBoxFile from './crates/ge/holiday_ge_2026.js'
+import spectreFile from './crates/regular/spectre_35.js'
 import wtcsTrophyFile from './crates/regular/wtcs_trophy_7.js'
 import snowmanFile from './crates/sl/snowman_sl_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
 import { describeCard } from './describeCard.js'
-import { describeItem } from './describeItem.js'
+import { couponName, describeItem } from './describeItem.js'
 import { boosterCharacters, iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate, openCrates } from './openCrate.js'
 import { orders } from './orders.js'
 import { searchCrates } from './searchCrates.js'
 import { sortCrates } from './sortCrates.js'
 import { sortRewards } from './sortRewards.js'
+import { makeReel, trophyContents } from './trophy.js'
 import { wagers } from './wagers.js'
 import vehicles from './vehicles/vehicles.json' with { type: 'json' }
 
 const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
 const holidayBox = prepareCrate('ge', 'holiday_ge_2026.js', holidayBoxFile)
+const spectreTrophy = prepareCrate('regular', 'spectre_35.js', spectreFile)
 const wtcsTrophy = prepareCrate('regular', 'wtcs_trophy_7.js', wtcsTrophyFile)
 
 // Small seeded generator (mulberry32), so the odds test gives the same result every run.
@@ -39,8 +42,12 @@ for (const { id } of categories) {
     test(`${id}/${file} is a valid crate`, async () => {
       const module = await import(new URL(file, folder))
       const crate = prepareCrate(id, file, module.default)
-      const image = new URL(`../public${crate.image}`, import.meta.url)
-      assert.ok(existsSync(image), `public${crate.image} is missing`)
+      const thumbs = crate.prizes.flatMap(({ oneOf }) => oneOf.map(({ thumb }) => thumb))
+      for (const file of [crate.image, ...thumbs]) {
+        if (!file?.startsWith('/')) continue
+        const image = new URL(`../public${file}`, import.meta.url)
+        assert.ok(existsSync(image), `public${file} is missing`)
+      }
       openCrate(crate, newInventory)
     })
   }
@@ -97,6 +104,7 @@ test('every reward in the crates has a title for its card', () => {
   for (const crate of [
     holidayCrate,
     holidayBox,
+    spectreTrophy,
     wtcsTrophy,
     prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile),
   ]) {
@@ -354,12 +362,38 @@ test('the WTCS trophy gives one of 40 skins, or rarely a vehicle', () => {
   assert.ok(Math.abs((vehicleCount / runs) * 100 - 1) < 0.15, `${vehicleCount} vehicles`)
 })
 
+test('the Spectre 35 trophy has the 60 items of its Market page', () => {
+  const contents = trophyContents(spectreTrophy)
+  const count = (type) => contents.filter((item) => item.type === type).length
+  assert.deepEqual([count('skin'), count('item'), count('vehicle')], [40, 1, 19])
+  for (const item of contents) {
+    assert.equal(item.rarity, item.type === 'vehicle' ? 'Ultra Rare' : 'Uncommon')
+  }
+})
+
+test('the reel stops on the item that was won, which shows once', () => {
+  const contents = trophyContents(spectreTrophy)
+  for (let seed = 0; seed < 50; seed++) {
+    const random = seededRandom(seed)
+    const [won] = openCrate(spectreTrophy, newInventory, random).items
+    const { reel, wonIndex } = makeReel(contents, won, random)
+    assert.equal(reel[wonIndex], won)
+    assert.equal(reel.length, 56)
+    const same = reel.filter((item) => couponName(item) === couponName(won) && item.thumb === won.thumb)
+    assert.equal(same.length, 1)
+  }
+})
+
 test('a skin is named after its vehicle', () => {
   const open = (item) => openCrate(makeCrate('regular', [item]), newInventory).items[0]
   const skin = open({ type: 'skin', vehicle: 'us_t25', name: 'Tomcat' })
   assert.deepEqual(describeItem(skin, wtcsTrophy), { kind: 'T25 camouflage', name: '“Tomcat”' })
   assert.equal(describeCard(skin, wtcsTrophy).title, 'T25 — “Tomcat”')
   assert.throws(() => open({ type: 'skin', name: 'Tomcat' }), /needs "vehicle"/)
+  assert.equal(skin.rarity, 'Uncommon')
+  assert.equal(couponName(skin), `Coupon "T25 'Tomcat'"`)
+  const unknown = open({ type: 'skin', thumb: '/skins/a.webp' })
+  assert.equal(couponName(unknown), 'Coupon "Camouflage" (name missing)')
   assert.throws(() => open({ type: 'skin', vehicle: 'nope', name: 'A' }), /add-vehicles/)
 })
 

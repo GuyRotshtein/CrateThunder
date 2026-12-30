@@ -57,15 +57,19 @@ export default {
 
 ### Skin trophies from the Market
 
-These give one of 40 skins, or rarely a vehicle. `regular/wtcs_trophy_7.js` is one to copy:
+These give one of 40 skins, or rarely a vehicle. `regular/spectre_35.js` is one to copy:
 
-1. List its skins in a file in `pools/`, like `pools/wtcs_trophy_7_skins.js`.
+1. List its skins in a file in `pools/`, like `pools/spectre_35_skins.js`.
 2. For the vehicles, use `pools/skin_trophy_vehicles.js`, which every trophy can share.
 3. Run `npm run add-vehicles` to add the vehicles the skins are for.
+
+`layout: 'trophy'` gives it the page with the list of contents and the spinning reel.
+`keyImage` is the picture of its key.
 
 ## Fields
 
 - `odds`: `'official'` if Gaijin published the chances, `'estimated'` if you chose them.
+- `image`: a file in `public/crates/`, or a full address that starts with `https://`.
 - `source`: optional link to where the contents or odds come from.
 - `date`: optional release date, such as `'2026-12-18'`. The homepage sorts by it, or by
   `year` without it. Add it to put crates from the same year in the right order.
@@ -93,7 +97,7 @@ These give one of 40 skins, or rarely a vehicle. `regular/wtcs_trophy_7.js` is o
 | `wager` | `name`, such as `'Wing Breaker'` |
 | `order` | `name`, such as `'Blind Hunt'` |
 | `vehicle` | `id`. See [Vehicles](#vehicles) |
-| `skin` | `vehicle` (the id of the vehicle it's for), `name`. See [Skins](#skins) |
+| `skin` | `vehicle` (the id of the vehicle it's for) and `name`. See [Skins](#skins) |
 | `item` | `kind` (such as `'Decal'`), `name` |
 
 Each reward gets its icon by itself. See [the icon guide](../icons/README.md) for the
@@ -117,8 +121,16 @@ run `npm run add-vehicles`. See [the vehicle guide](../vehicles/README.md).
 { type: 'skin', vehicle: 'us_t25', name: 'Tomcat', picture: 'https://...' }
 ```
 
-`picture` is optional and is the full address of a picture. Without it, the skin shows
-the picture of its vehicle. To use a file of your own, set `icon` instead, as in
+- `picture` is optional and is the full address of a picture. Without it, the skin shows
+  the picture of its vehicle.
+- `thumb` is an optional small picture for the list of contents and the reel, in
+  `public/skins/`. Without it they load the big one, which is slower.
+- Skins are `'Uncommon'` (green) unless you set another `rarity`. Vehicles in a trophy are
+  `'Ultra Rare'` (purple).
+- `name` and `vehicle` can be left out while you don't know them. The page then says that
+  the name is missing.
+
+To use a file of your own, set `icon` instead, as in
 [the icon guide](../icons/README.md#a-different-icon-for-one-reward).
 
 ## Boosters

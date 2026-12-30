@@ -12,7 +12,7 @@ const REQUIRED = {
   wager: ['name'],
   order: ['name'],
   vehicle: [],
-  skin: ['vehicle', 'name'],
+  skin: [],
   item: ['kind', 'name'],
 }
 
@@ -31,6 +31,9 @@ function fillVehicle(vehicle, where) {
   return { ...vehicles[id], id, ...own }
 }
 
+// A picture in public/crates, or a full address on another site.
+const imageUrl = (image) => (image.startsWith('https://') ? image : `/crates/${image}`)
+
 function prepareItem(rawItem, where) {
   let item = rawItem
   if (item.type === 'vehicle') {
@@ -38,8 +41,13 @@ function prepareItem(rawItem, where) {
       ? { ...item, from: item.from.map((vehicle) => fillVehicle(vehicle, where)) }
       : fillVehicle(item, where)
   }
-  if (item.type === 'skin' && item.vehicle) {
-    item = { ...item, vehicle: fillVehicle(item.vehicle, where) }
+  if (item.type === 'skin') {
+    check(
+      item.vehicle || item.thumb || item.picture,
+      `${where} (skin) needs "vehicle", or a "thumb" or "picture" while you don't know it.`,
+    )
+    item = { rarity: 'Uncommon', ...item }
+    if (item.vehicle) item.vehicle = fillVehicle(item.vehicle, where)
   }
   const required = REQUIRED[item.type]
   check(
@@ -129,6 +137,10 @@ export function prepareCrate(categoryId, file, crate) {
     crate.date === undefined || /^\d{4}-\d{2}-\d{2}$/.test(crate.date),
     `The crate has the "date" ${crate.date}. Write it like '2026-12-18'.`,
   )
+  check(
+    [undefined, 'trophy'].includes(crate.layout),
+    `The crate has the "layout" ${crate.layout}. Use 'trophy', or leave it out.`,
+  )
   check(crate.prizes?.length > 0, 'The crate needs a "prizes" list.')
   return {
     milestones: [],
@@ -137,7 +149,7 @@ export function prepareCrate(categoryId, file, crate) {
     category,
     price,
     maxOpen,
-    image: `/crates/${crate.image ?? 'placeholder.svg'}`,
+    image: imageUrl(crate.image ?? 'placeholder.svg'),
     prizes: crate.prizes.map((prize, index) =>
       preparePrize(prize, `Prize ${index + 1}`),
     ),
