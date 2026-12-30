@@ -1,10 +1,20 @@
 // What the info card of each wager shows. Wagers that aren't here, and parts that are
 // left out, don't show on the card. Copy 'Battle Victory' to fill in another one.
 //
-// The conditions of the others come from https://wiki.warthunder.com/Awards. Their
-// stages and rewards aren't published as text anywhere, so those are still missing.
+// All of them are copied from the game, except 'Hero of the Sky'. Its condition comes
+// from https://wiki.warthunder.com/Awards, and its stages and rewards are still missing.
+
+const requirementsFor = (ranks, maximumRank, exceptModes = 'PvE') => [
+  `At least one vehicle of the rank ${ranks} in crew slots`,
+  `Vehicles maximum rank in crew slots: ${maximumRank}`,
+  `Except the modes: ${exceptModes}`,
+  'Game modes: Random Battles',
+]
+const REQUIREMENTS = requirementsFor('III-IX', 'IX')
+
 export const wagers = {
   'Battle Victory': {
+    title: 'Battle victory wager',
     maxStage: 10,
     failedBattles: 3,
     stake: [0, 10000],
@@ -23,26 +33,133 @@ export const wagers = {
       [100000, 200000],
       [125000, 250000],
     ],
-    requirements: [
-      'At least one vehicle of the rank III-IX in crew slots',
-      'Vehicles maximum rank in crew slots: IX',
-      'Except the modes: PvE',
-      'Game modes: Random Battles',
+    requirements: REQUIREMENTS,
+  },
+  'Destroy 5 Units': {
+    title: 'Destroy 5 units wager',
+    maxStage: 3,
+    failedBattles: 3,
+    stake: [0, 10000],
+    condition: 'Players defeated: 5',
+    conditionNote: 'Multiplier: SB (x2), RB (x2)',
+    singleBattle: true,
+    rewards: [
+      [10000, 11000],
+      [25000, 50000],
+      [50000, 100000],
     ],
+    requirements: REQUIREMENTS,
+  },
+  'Destroy 10 Units': {
+    title: 'Destroy 10 units wager',
+    maxStage: 10,
+    failedBattles: 10,
+    stake: [0, 10000],
+    condition: 'Players defeated: 10',
+    conditionNote: 'Multiplier: SB (x2), RB (x2)',
+    singleBattle: true,
+    rewards: [
+      [50000, 100000],
+      [62500, 125000],
+      [75000, 150000],
+      [87500, 175000],
+      [100000, 200000],
+      [112500, 225000],
+      [125000, 250000],
+      [137500, 275000],
+      [150000, 300000],
+      [250000, 500000],
+    ],
+    requirements: REQUIREMENTS,
   },
   'Hero of the Sky': {
     condition: 'Get the “Hero of the Sky” award: destroy the most aircraft in an air battle, at least 12',
   },
   'Mission Maker': {
-    condition: 'Get both “First strike” and “Final blow” in one battle',
+    maxStage: 3,
+    failedBattles: 3,
+    stake: [0, 10000],
+    condition: 'Achieve: Mission Maker',
+    singleBattle: true,
+    rewards: [
+      [75000, 150000],
+      [125000, 250000],
+      [200000, 400000],
+    ],
+    requirements: REQUIREMENTS,
   },
   'The Best Squad': {
-    condition: 'Get “The Best Squad” award: earn more squad streaks than the other squads',
+    maxStage: 10,
+    failedBattles: 4,
+    stake: [0, 10000],
+    condition: 'Achieve: The Best Squad',
+    singleBattle: true,
+    rewards: [
+      [5000, 10000],
+      [12500, 25000],
+      [25000, 50000],
+      [37500, 75000],
+      [50000, 100000],
+      [75000, 150000],
+      [100000, 200000],
+      [125000, 250000],
+      [150000, 300000],
+      [250000, 500000],
+    ],
+    requirements: requirementsFor('III-VIII', 'VIII'),
+  },
+  Unstoppable: {
+    title: '“Unstoppable” wager',
+    maxStage: 10,
+    failedBattles: 6,
+    stake: [0, 10000],
+    condition: 'Achieve 1 from: Hero of the Sky, Terror of the Sky, Thunderer, Antimech, Heavy Metal Hero, Heavy Metal Fury, Tsunami, Rogue wave',
+    singleBattle: true,
+    rewards: [
+      [12500, 25000],
+      [25000, 50000],
+      [37500, 75000],
+      [50000, 100000],
+      [62500, 125000],
+      [75000, 150000],
+      [100000, 200000],
+      [125000, 250000],
+      [150000, 300000],
+      [250000, 500000],
+    ],
+    requirements: requirementsFor('III-IX', 'IX', 'Air Domination, PvE'),
   },
   'Wing Breaker': {
-    condition: 'Get the “Wing Breaker” award: destroy the most air targets in a tank battle, at least 5',
+    maxStage: 3,
+    failedBattles: 3,
+    stake: [0, 10000],
+    condition: 'Achieve: Wing Breaker',
+    singleBattle: true,
+    rewards: [
+      [50000, 100000],
+      [100000, 200000],
+      [150000, 300000],
+    ],
+    requirements: REQUIREMENTS,
   },
   Wingman: {
-    condition: 'Get the “Wingman” award: have the most assists in a battle, at least 8',
+    maxStage: 10,
+    failedBattles: 6,
+    stake: [0, 10000],
+    condition: 'Achieve 1 from: Wingman, On Hand',
+    singleBattle: true,
+    rewards: [
+      [12500, 25000],
+      [25000, 50000],
+      [37500, 75000],
+      [50000, 100000],
+      [62500, 125000],
+      [75000, 150000],
+      [100000, 200000],
+      [125000, 250000],
+      [150000, 300000],
+      [250000, 500000],
+    ],
+    requirements: REQUIREMENTS,
   },
 }

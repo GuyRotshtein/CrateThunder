@@ -655,7 +655,6 @@ footer,
   object-fit: contain;
 }
 
-/* Leaves room for the table of a wager on small screens. */
 .reward-card .small {
   flex: none;
   height: 88px;
@@ -705,6 +704,20 @@ footer,
 
 .reward-card .label {
   color: #a9b2b6;
+}
+
+.reward-card .gap {
+  margin-top: 1em;
+}
+
+.reward-card .total {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.total img {
+  height: 20px;
 }
 
 .reward-card table {

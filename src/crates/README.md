@@ -25,7 +25,7 @@ export default {
     {
       oneOf: [
         { chance: 60, type: 'silver', amount: 30000 },
-        { chance: 25, type: 'booster', amount: 1, currency: 'RP', percent: 50, matches: 3 },
+        { chance: 25, type: 'booster', amount: 1, currency: 'RP', percent: 50, matches: 1 },
         { chance: 14, type: 'item', kind: 'Decal', name: 'Example decal' },
         { chance: 1, type: 'vehicle', id: 'us_t30' },
       ],
@@ -119,7 +119,7 @@ does. A size with twice the `chance` of another drops twice as often:
   amount: 1,
   sizes: [
     { percent: 20, matches: 10, chance: 2 },
-    { percent: 50, matches: 3, chance: 1 },
+    { percent: 50, matches: 1, chance: 1 },
   ],
 }
 ```

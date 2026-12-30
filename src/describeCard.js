@@ -2,8 +2,6 @@ import { formatNumber, plural, rankName } from './format.js'
 import { orders } from './orders.js'
 import { wagers } from './wagers.js'
 
-const CURRENCIES = { RP: 'Research Points', SL: 'Silver Lions' }
-
 function describeVehicle({ status, rank, retired, description }) {
   const type = [status && `${status} vehicle`, rank && rankName(rank)]
   return [
@@ -15,47 +13,105 @@ function describeVehicle({ status, rank, retired, description }) {
     .join(' ')
 }
 
+// The lines of an order, in the same order as in the game.
+function describeOrder({ text, details = [], award, activation }) {
+  return [
+    { text },
+    ...details.map(([label, value]) => ({ text: `${label}:`, value })),
+    ...(award
+      ? [
+          { text: 'Award:', gap: true },
+          { text: `Arcade Battles: ${formatNumber(award.arcade)} SL` },
+          { text: `Realistic Battles: ${formatNumber(award.realistic)} SL` },
+        ]
+      : []),
+    ...(activation ? [{ text: 'Can be activated in:', value: activation, gap: true }] : []),
+    { text: 'Affects players of both teams.', dim: true },
+    {
+      text: 'The item will be returned if the battle ends before the order expiration.',
+      dim: true,
+    },
+    { text: 'Unavailable in: Simulator Battles, Events', dim: true },
+  ]
+}
+
 function describe(item) {
   switch (item.type) {
     case 'premium':
-      return 'You earn more Silver Lions and Research Points in battles while it is active.'
+      return [
+        { text: 'You earn more Silver Lions and Research Points in battles while it is active.' },
+      ]
     case 'booster':
-      return `Adds ${item.percent}% to the ${CURRENCIES[item.currency]} you earn, for ${plural(item.matches, 'match', 'matches')}.`
+      return [
+        {
+          text: `Upon activation gives +${item.percent}% ${item.currency} for all battle actions and mission reward.`,
+        },
+        {
+          text: 'Missions:',
+          value: `${item.matches} (no more than 1d)`,
+          gap: true,
+        },
+        {
+          text: '(every 30 minutes spent in a single battle will count as an additional battle)',
+          dim: true,
+        },
+      ]
     case 'backup':
-      return 'Each one lets you take a vehicle into the same battle once more after losing it.'
+      return [
+        {
+          text: 'Upon activation adds a backup to any chosen vehicle which fits usage conditions.',
+        },
+        { text: 'Rank:', value: 'I-IX' },
+        {
+          text: 'A universal backup can be activated from the modification window of the selected vehicle.',
+          dim: true,
+        },
+      ]
     case 'talisman':
-      return `Gives one ${rankName(item.rank)} vehicle a permanent Research Points bonus.`
+      return [
+        { text: `Gives one ${rankName(item.rank)} vehicle a permanent Research Points bonus.` },
+      ]
     case 'order':
-      return orders[item.name]
+      return orders[item.name] ? describeOrder(orders[item.name]) : []
     case 'refund':
-      return `You already own every ${rankName(item.rank)} vehicle in this crate, so you get its price back.`
+      return [
+        {
+          text: `You already own every ${rankName(item.rank)} vehicle in this crate, so you get its price back.`,
+        },
+      ]
     case 'milestone':
-      return `A reward for opening ${item.crates} of this crate.`
-    case 'vehicle':
-      return describeVehicle(item)
+      return [{ text: `A reward for opening ${item.crates} of this crate.` }]
     default:
-      return undefined
+      return []
   }
+}
+
+function linesOf(item) {
+  if (item.type === 'vehicle') {
+    const text = describeVehicle(item)
+    return text ? [{ text }] : []
+  }
+  return item.description ? [{ text: item.description }] : describe(item)
 }
 
 function titleOf(item, crate) {
   switch (item.type) {
     case 'silver':
-      return `${formatNumber(item.amount)} Silver Lions`
+      return `${item.amount} Silver Lions`
     case 'gold':
-      return `${formatNumber(item.amount)} Golden Eagles`
+      return `${item.amount} Golden Eagles`
     case 'premium':
       return `Premium account: ${plural(item.amount, 'day')}`
     case 'booster':
-      return `+${item.percent}% ${item.currency} booster`
+      return `Booster +${item.percent}% ${item.currency}`
     case 'backup':
-      return `Universal backup ×${item.amount}`
+      return item.amount > 1 ? `Universal backup x${item.amount}` : 'Universal backup'
     case 'talisman':
       return `${rankName(item.rank)} vehicle talisman`
     case 'refund':
       return `${crate.category.formatPrice(item.amount)} refund`
     case 'wager':
-      return `${item.name} wager`
+      return wagers[item.name]?.title ?? `${item.name} wager`
     case 'order':
       return `Order “${item.name}”`
     case 'vehicle':
@@ -65,13 +121,16 @@ function titleOf(item, crate) {
   }
 }
 
-// What the info card of an item says. A reward with its own `description` in the crate
+// What the info card of an item says. `lines` can have a `value` in bold, be `dim`, or
+// have a `gap` above them. A reward with its own `description` in the crate
 // file or in vehicles.json shows that.
 export function describeCard(item, crate) {
   return {
     title: titleOf(item, crate),
     kind: item.type === 'item' ? item.kind : undefined,
-    text: item.type === 'vehicle' ? describe(item) : (item.description ?? describe(item)),
+    lines: linesOf(item),
+    // Shown in the bottom corner with a small icon.
+    amount: ['silver', 'gold'].includes(item.type) ? formatNumber(item.amount) : undefined,
     tags: [item.rarity, ...(item.tags ?? [])].filter(Boolean),
     wager: item.type === 'wager' ? wagers[item.name] : undefined,
   }

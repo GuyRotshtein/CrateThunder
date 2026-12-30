@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom'
 import { describeCard } from './describeCard.js'
 import { flagFor } from './flags/index.js'
 import { formatNumber } from './format.js'
-import { smallPicturesFor } from './icons/index.js'
+import { picturesFor, smallPicturesFor } from './icons/index.js'
 import Picture from './Picture.jsx'
 import RewardPicture from './RewardPicture.jsx'
 
+// These have a smaller picture in the game, to leave room for their text.
+const SMALL = ['wager', 'order', 'booster', 'backup']
 // The space kept between the card and the edges of the window.
 const MARGIN = 8
 
@@ -26,7 +28,7 @@ function place(card, anchor) {
 // opened with a tap or the keyboard, and can be scrolled.
 export default function RewardCard({ id, item, crate, anchor, pinned }) {
   const card = useRef(null)
-  const { title, kind, text, tags, wager } = describeCard(item, crate)
+  const { title, kind, lines, amount, tags, wager } = describeCard(item, crate)
 
   useLayoutEffect(() => {
     const update = () => place(card.current, anchor.current)
@@ -49,7 +51,11 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
       <strong className={item.rarity === 'Ultra Rare' ? 'title ultra-rare' : 'title'}>
         {title}
       </strong>
-      <RewardPicture className={wager ? 'small' : 'large'} item={item} crate={crate} />
+      <RewardPicture
+        className={SMALL.includes(item.type) ? 'small' : 'large'}
+        item={item}
+        crate={crate}
+      />
       {kind && <p>{kind}</p>}
       {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} />}
       {tags.length > 0 && (
@@ -64,7 +70,17 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
         </p>
       )}
       {wager && <WagerDetails wager={wager} />}
-      {text && <p>{text}</p>}
+      {lines.map(({ text, value, dim, gap }) => (
+        <p key={text} className={[dim && 'label', gap && 'gap'].filter(Boolean).join(' ')}>
+          {text} {value && <b>{value}</b>}
+        </p>
+      ))}
+      {amount && (
+        <p className="total">
+          <Picture sources={picturesFor(item, crate)} />
+          <b>{amount}</b>
+        </p>
+      )}
     </div>,
     document.body,
   )
@@ -94,6 +110,7 @@ function WagerDetails({ wager }) {
     failedBattles,
     stake,
     condition,
+    conditionNote,
     singleBattle,
     rewards,
     requirements,
@@ -119,6 +136,7 @@ function WagerDetails({ wager }) {
         <>
           <p className="label">Stage completing conditions:</p>
           <p>{condition}</p>
+          {conditionNote && <p className="label">{conditionNote}</p>}
           {singleBattle && (
             <p className="label">
               The above conditions must be fulfilled within a single battle.
