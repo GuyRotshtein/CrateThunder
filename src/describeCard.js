@@ -1,3 +1,4 @@
+import { orderName, wagerName } from './describeItem.js'
 import { formatNumber, plural, rankName } from './format.js'
 import { orders } from './orders.js'
 import { wagers } from './wagers.js'
@@ -111,9 +112,9 @@ function titleOf(item, crate) {
     case 'refund':
       return `${crate.category.formatPrice(item.amount)} refund`
     case 'wager':
-      return wagers[item.name]?.title ?? `${item.name} wager`
+      return wagerName(item)
     case 'order':
-      return `Order “${item.name}”`
+      return orderName(item)
     case 'vehicle':
       return item.nation ? `${item.name} (${item.nation})` : item.name
     default:

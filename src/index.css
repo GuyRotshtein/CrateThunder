@@ -566,6 +566,12 @@ footer,
   margin-right: 0.35em;
 }
 
+.reward .currency {
+  height: 1.35em;
+  margin-left: 0.3em;
+  vertical-align: middle;
+}
+
 .reward .chance {
   margin-top: 4px;
   color: #a9aa9b;

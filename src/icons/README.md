@@ -16,13 +16,13 @@ uploaded by accident. The other types are not ignored.
 | `golden_eagles` | Golden Eagles |
 | `premium` | Premium time |
 | `booster` | Background of every booster, without the number |
-| `booster_rp` | Research Points, in the bottom right corner of a booster |
-| `booster_sl` | Silver Lions, in the bottom right corner of a booster |
+| `booster_rp` | Research Points, in the bottom right corner of a booster and after its percentage |
+| `booster_sl` | Silver Lions, in the bottom right corner of a booster and after its percentage |
 | `backup` | Universal backups |
 | `talisman` | Talismans |
 | `key` | Keys refunded by an Update crate |
 | `item` | Decals, decorations and other items |
-| `items_warpoints` | Silver Lions, to put on other pictures such as wagers |
+| `items_warpoints` | Silver Lions, after an amount and on other pictures such as wagers |
 | `items_eagles` | Golden Eagles, to put on other pictures such as wagers |
 | `wager` | Wagers that aren't in `src/wagers.js` |
 | `order` | Orders that aren't in `src/orders.js` |

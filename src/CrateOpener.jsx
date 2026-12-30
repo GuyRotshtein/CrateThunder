@@ -178,7 +178,7 @@ function Inventory({ crate, inventory, onReset, disabled }) {
           {countCollection(collection, crate).map(({ key, name, detail, count }) => (
             <li key={key}>
               {name}
-              {count > 1 && ` ×${count}`} <span>{detail}</span>
+              {count > 1 && ` ×${count}`} {detail && <span>{detail}</span>}
             </li>
           ))}
         </ul>

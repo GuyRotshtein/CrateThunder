@@ -8,6 +8,7 @@ import holidayBoxFile from './crates/ge/holiday_ge_2026.js'
 import snowmanFile from './crates/sl/snowman_sl_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
 import { describeCard } from './describeCard.js'
+import { describeItem } from './describeItem.js'
 import { boosterCharacters, iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate, openCrates } from './openCrate.js'
 import { orders } from './orders.js'
@@ -101,6 +102,20 @@ test('every reward in the crates has a title for its card', () => {
       }
     }
   }
+})
+
+test('rewards are named like in the game', () => {
+  const textOf = (item) => {
+    const { name, kind, detail } = describeItem(item, holidayCrate)
+    return [name, kind, detail].filter(Boolean)
+  }
+  const booster = { type: 'booster', amount: 1, currency: 'RP', percent: 30, matches: 5 }
+  assert.deepEqual(textOf({ type: 'silver', amount: 25000 }), ['25,000', 'Silver Lions'])
+  assert.deepEqual(textOf({ type: 'order', name: 'Blind Hunt' }), ['Order "Blind Hunt"'])
+  assert.deepEqual(textOf({ type: 'wager', name: 'Wingman' }), ['Wingman wager'])
+  assert.deepEqual(textOf({ type: 'backup', amount: 1 }), ['Universal backup'])
+  assert.deepEqual(textOf({ type: 'backup', amount: 2 }), ['x2', 'Universal backup'])
+  assert.deepEqual(textOf(booster), ['+30%', 'Booster'])
 })
 
 test('the Silver Lions icon depends on the amount', () => {

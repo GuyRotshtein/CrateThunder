@@ -1,31 +1,36 @@
 import { formatNumber, formatPercent, plural, rankName } from './format.js'
+import { wagers } from './wagers.js'
 
-// Turns an item from openCrate into the text shown on its card.
+export const orderName = ({ name }) => `Order "${name}"`
+
+export const wagerName = ({ name }) => wagers[name]?.title ?? `${name} wager`
+
+// Turns an item from openCrate into the text shown under its picture, worded like in the
+// game. Silver Lions and boosters also get a small icon after their name, from
+// currencyIconFor.
 export function describeItem(item, crate) {
   switch (item.type) {
     case 'premium':
       return { kind: 'Premium account', name: plural(item.amount, 'day') }
     case 'silver':
-      return { kind: 'Silver Lions', name: `${formatNumber(item.amount)} SL` }
+      return { kind: 'Silver Lions', name: formatNumber(item.amount) }
     case 'gold':
       return { kind: 'Golden Eagles', name: `${formatNumber(item.amount)} GE` }
     case 'booster':
       return {
-        kind:
-          item.amount === 1
-            ? `${item.currency} booster`
-            : plural(item.amount, `${item.currency} booster`),
-        name: `+${item.percent}% ${item.currency}`,
-        detail: `For ${plural(item.matches, 'match', 'matches')}`,
+        kind: item.amount > 1 ? `x${item.amount} Booster` : 'Booster',
+        name: `+${item.percent}%`,
       }
     case 'backup':
-      return { kind: 'Universal backup', name: plural(item.amount, 'backup') }
+      return item.amount > 1
+        ? { kind: 'Universal backup', name: `x${item.amount}` }
+        : { name: 'Universal backup' }
     case 'talisman':
       return { kind: 'Talisman', name: `${rankName(item.rank)} vehicle talisman` }
     case 'wager':
-      return { kind: 'Wager', name: item.name }
+      return { name: wagerName(item) }
     case 'order':
-      return { kind: 'Order', name: item.name }
+      return { name: orderName(item) }
     case 'vehicle':
       return {
         kind: item.class ?? 'Vehicle',

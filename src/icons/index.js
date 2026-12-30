@@ -61,6 +61,13 @@ export function orderIconFor(item) {
 const currencyIcon = (currency) =>
   urls.get(currency === 'GE' ? 'items_eagles' : 'items_warpoints')
 
+// The small icon after the amount of a reward, for Silver Lions and boosters.
+export function currencyIconFor(item) {
+  if (item.type === 'silver') return currencyIcon('SL')
+  if (item.type === 'booster') return urls.get(`booster_${item.currency.toLowerCase()}`)
+  return null
+}
+
 // What goes on the medal of a wager, if the medal is its picture: the icon on the ribbon,
 // the count in front of it, and what the wager pays.
 export function wagerPartsFor(item) {
