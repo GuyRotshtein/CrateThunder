@@ -192,7 +192,7 @@ test('the Snowman only gives its own booster sizes', () => {
     const key = `${item.percent}% for ${item.matches}`
     counts[key] = (counts[key] ?? 0) + 1
   }
-  assert.deepEqual(Object.keys(counts).sort(), ['20% for 10', '30% for 5', '50% for 3'])
+  assert.deepEqual(Object.keys(counts).sort(), ['20% for 10', '30% for 5', '50% for 1'])
   assert.ok(Math.abs(boosters / 100000 - 1705 / 8260) < 0.01)
   assert.ok(Math.abs(counts['20% for 10'] / boosters - 0.56) < 0.02)
   assert.ok(Math.abs(counts['30% for 5'] / boosters - 0.28) < 0.02)

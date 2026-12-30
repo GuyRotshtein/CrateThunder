@@ -1,6 +1,6 @@
 // What the info card of each order shows. Anything left out doesn't show on the card.
 //
-// Avenger is copied from the game. The others come from
+// Avenger and Domination are copied from the game. The others come from
 // https://old-wiki.warthunder.com/Orders and https://wikiwiki.jp/warthunder/Order, whose
 // numbers for Avenger match the game.
 const FIVE_MINUTES = [['Duration', '5m']]
@@ -27,10 +27,6 @@ export const orders = {
     // In Silver Lions.
     award: { arcade: 3000, realistic: 5000 },
     activation: '30s',
-    notes: [
-      'Affects players of both teams.',
-      'The item will be returned if the battle ends before the order expiration.',
-    ],
   },
   'Be the Best!': {
     text: 'Get the highest score while the order is active.',
@@ -45,8 +41,13 @@ export const orders = {
     activation: '30s',
   },
   Domination: {
-    text: 'Be the first to destroy 3 enemies without losing your own vehicle.',
+    text: 'Be first to destroy several enemies without losing your vehicle. Only player vehicles are counted.',
+    details: [
+      ['Number of enemies destroyed', '3'],
+      ['Duration', '5m'],
+    ],
     award: { arcade: 10000, realistic: 15000 },
+    activation: '30s',
   },
   'Jack of All Trades': {
     text: 'Be the first to destroy enemies of 3 different classes.',

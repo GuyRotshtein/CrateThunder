@@ -105,6 +105,7 @@ function WagerDetails({ wager }) {
     failedBattles,
     stake,
     condition,
+    conditionNote,
     singleBattle,
     rewards,
     requirements,
@@ -130,6 +131,7 @@ function WagerDetails({ wager }) {
         <>
           <p className="label">Stage completing conditions:</p>
           <p>{condition}</p>
+          {conditionNote && <p className="label">{conditionNote}</p>}
           {singleBattle && (
             <p className="label">
               The above conditions must be fulfilled within a single battle.

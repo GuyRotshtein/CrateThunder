@@ -14,7 +14,7 @@ function describeVehicle({ status, rank, retired, description }) {
 }
 
 // The lines of an order, in the same order as in the game.
-function describeOrder({ text, details = [], award, activation, notes = [] }) {
+function describeOrder({ text, details = [], award, activation }) {
   return [
     { text },
     ...details.map(([label, value]) => ({ text: `${label}:`, value })),
@@ -26,7 +26,11 @@ function describeOrder({ text, details = [], award, activation, notes = [] }) {
         ]
       : []),
     ...(activation ? [{ text: 'Can be activated in:', value: activation, gap: true }] : []),
-    ...notes.map((note) => ({ text: note, dim: true })),
+    { text: 'Affects players of both teams.', dim: true },
+    {
+      text: 'The item will be returned if the battle ends before the order expiration.',
+      dim: true,
+    },
     { text: 'Unavailable in: Simulator Battles, Events', dim: true },
   ]
 }
@@ -44,7 +48,7 @@ function describe(item) {
         },
         {
           text: 'Missions:',
-          value: `${item.matches}${item.timeLimit ? ` (no more than ${item.timeLimit})` : ''}`,
+          value: `${item.matches} (no more than 1d)`,
           gap: true,
         },
         {
@@ -107,7 +111,7 @@ function titleOf(item, crate) {
     case 'refund':
       return `${crate.category.formatPrice(item.amount)} refund`
     case 'wager':
-      return `${item.name} wager`
+      return wagers[item.name]?.title ?? `${item.name} wager`
     case 'order':
       return `Order “${item.name}”`
     case 'vehicle':
