@@ -12,6 +12,8 @@ export default function App() {
   const [inventories, setInventories] = useState({})
   // Kept here so the homepage looks the same after going back to it.
   const [view, setView] = useState(defaultView)
+  // Kept here so it stays on when going to another crate.
+  const [showOdds, setShowOdds] = useState(false)
   const crate = crates.find((candidate) => crateHref(candidate) === hash)
   const title = crate
     ? `${[crate.name, crate.year].filter(Boolean).join(' ')} - ${siteName}`
@@ -34,11 +36,20 @@ export default function App() {
             <a className="home-link" href={homeHref}>
               Home
             </a>
+            <label className="show-odds">
+              <input
+                type="checkbox"
+                checked={showOdds}
+                onChange={(event) => setShowOdds(event.target.checked)}
+              />
+              Show odds
+            </label>
           </header>
           <main>
             <CrateOpener
               key={crate.id}
               crate={crate}
+              showOdds={showOdds}
               inventory={inventories[crate.id] ?? newInventory}
               onInventoryChange={(inventory) =>
                 setInventories({ ...inventories, [crate.id]: inventory })

@@ -8,7 +8,7 @@ import RewardPicture from './RewardPicture.jsx'
 // The rewards of one purchase in a row. Each one shows an info card when the mouse is
 // over it, when it's tapped, or when it has the keyboard focus. While `revealing`,
 // they appear one by one, and a reward has no card until it's fully shown.
-export default function Rewards({ items, crate, revealing, revealDelay, revealMs }) {
+export default function Rewards({ items, crate, showOdds, revealing, revealDelay, revealMs }) {
   // Which reward has the card: { index, pinned }.
   const [active, setActive] = useState(null)
   const pinned = active?.pinned ?? false
@@ -34,6 +34,7 @@ export default function Rewards({ items, crate, revealing, revealDelay, revealMs
           key={index}
           item={item}
           crate={crate}
+          showOdds={showOdds}
           revealing={revealing}
           delay={revealDelay(index)}
           duration={revealMs}
@@ -58,6 +59,7 @@ function scrollToReward(reward) {
 function Reward({
   item,
   crate,
+  showOdds,
   revealing,
   delay,
   duration,
@@ -70,7 +72,7 @@ function Reward({
   const [shown, setShown] = useState(false)
   const revealed = shown || !revealing
   const { kind, name, detail } = describeItem(item, crate)
-  const chance = describeChance(item, crate)
+  const chance = showOdds && describeChance(item, crate)
   const currencyIcon = currencyIconFor(item)
   const flag = item.type === 'vehicle' && flagFor(item.nation)
 
@@ -119,7 +121,12 @@ function Reward({
         </strong>
         {kind && <span>{kind}</span>}
         {detail && item.type !== 'vehicle' && <span>{detail}</span>}
-        {chance && <span className="chance">{chance}</span>}
+        {/* When switched on during the reveal, it shouldn't wait for its delay again. */}
+        {chance && (
+          <span className="chance" style={revealed ? { animation: 'none' } : undefined}>
+            {chance}
+          </span>
+        )}
       </button>
       {active && revealed && (
         <RewardCard
