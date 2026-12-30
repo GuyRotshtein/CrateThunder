@@ -33,13 +33,17 @@ export function picturesFor(item, crate) {
   ]
 }
 
-// The pictures of the number on a booster, one per character. There are none if the
-// reward has an `icon` of its own, which is already the whole picture.
-export function numberPicturesFor(item) {
-  if (item.type !== 'booster' || urls.has(item.icon)) return []
-  return boosterCharacters(item.percent)
-    .map((name) => ({ name, src: urls.get(`booster_numbers/${name}`) }))
-    .filter(({ src }) => src)
+// What goes on a booster's background: the icon of its currency, and its number as one
+// picture per character. Nothing does if the reward has an `icon` of its own, which is
+// already the whole picture.
+export function boosterPartsFor(item) {
+  if (item.type !== 'booster' || urls.has(item.icon)) return null
+  return {
+    currency: urls.get(`booster_${item.currency.toLowerCase()}`),
+    number: boosterCharacters(item.percent)
+      .map((name) => ({ name, src: urls.get(`booster_numbers/${name}`) }))
+      .filter(({ src }) => src),
+  }
 }
 
 // The small side view of a vehicle, as in the game's vehicle list.

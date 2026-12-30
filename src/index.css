@@ -662,7 +662,8 @@ footer,
   object-fit: contain;
 }
 
-/* A booster's background with its number on top. RewardPicture.jsx sets where it goes. */
+/* A booster's background with its number and currency on top. RewardPicture.jsx sets
+   where they go. */
 .booster-picture,
 .reward-card .booster-picture {
   position: relative;
@@ -687,6 +688,11 @@ footer,
   translate: -50% -50%;
 }
 
+.booster-picture .currency {
+  position: absolute;
+  max-width: none;
+}
+
 .booster-picture .number img {
   flex: none;
   max-width: none;
@@ -694,7 +700,7 @@ footer,
 }
 
 .booster-picture .number .plus {
-  height: 75%;
+  height: 70%;
 }
 
 .reward-card b,

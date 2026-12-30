@@ -39,7 +39,7 @@ function defaultIcons(item, crate) {
         ? [`vehicles/large/${item.id}`, `vehicles/${item.id}`, 'vehicle']
         : ['vehicle']
     case 'booster':
-      return [`booster_${item.currency.toLowerCase()}`]
+      return ['booster']
     case 'milestone':
       return ['item']
     default:
