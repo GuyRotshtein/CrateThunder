@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { AdminPage } from './admin/index.js'
 import CrateOpener from './CrateOpener.jsx'
 import { crates } from './crates/index.js'
 import HomePage, { defaultView } from './HomePage.jsx'
@@ -18,9 +19,12 @@ export default function App() {
   const [sound, setSound] = useState(true)
   const crate = crates.find((candidate) => crateHref(candidate) === hash)
   const Opener = crate?.layout === 'trophy' ? TrophyOpener : CrateOpener
-  const title = crate
-    ? `${[crate.name, crate.year].filter(Boolean).join(' ')} - ${siteName}`
-    : siteName
+  const isAdmin = AdminPage && /^#\/admin(\/|$)/.test(hash)
+  const title = isAdmin
+    ? `Edit crates - ${siteName}`
+    : crate
+      ? `${[crate.name, crate.year].filter(Boolean).join(' ')} - ${siteName}`
+      : siteName
 
   useEffect(() => {
     document.title = title
@@ -29,7 +33,11 @@ export default function App() {
 
   return (
     <div className="page">
-      {crate ? (
+      {isAdmin ? (
+        <Suspense>
+          <AdminPage />
+        </Suspense>
+      ) : crate ? (
         <>
           <header className="top-bar">
             <a className="site-name" href={homeHref}>
@@ -39,6 +47,11 @@ export default function App() {
             <a className="home-link" href={homeHref}>
               Home
             </a>
+            {AdminPage && (
+              <a className="home-link" href={`#/admin/${crate.id}`}>
+                Edit
+              </a>
+            )}
             <div className="options">
               {crate.layout === 'trophy' && (
                 <label>
