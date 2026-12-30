@@ -115,17 +115,22 @@ footer,
   background: #4a513d;
 }
 
-.show-odds {
+.options {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+}
+
+.options label {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
   padding: 8px 0;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.show-odds input {
+.options input {
   width: 18px;
   height: 18px;
   margin: 0;
@@ -461,6 +466,252 @@ footer,
   background: #6b7d84;
 }
 
+/* The page of a trophy, like on the Market. */
+.trophy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.trophy-picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 460px);
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.25), transparent);
+}
+
+.trophy-picture img {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.trophy-picture .trophy-key {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 66px;
+  height: 66px;
+  border: 2px solid #b1afa0;
+  background: #1f2327;
+}
+
+.contents {
+  width: min(100%, 928px);
+  padding: 16px 24px 24px;
+  border-radius: 6px;
+  background: #212428;
+}
+
+.contents-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.contents-bar h3 {
+  margin: 0;
+  color: #b9bcbe;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.contents-bar button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+  background: none;
+  color: #fff;
+}
+
+.contents-bar button::after {
+  width: 8px;
+  height: 8px;
+  border: solid #b9bcbe;
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.contents-bar button.expanded::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.contents ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .contents ul {
+    grid-template-columns: repeat(12, 1fr);
+  }
+}
+
+.contents li button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--rarity, #b1afa0);
+  border-radius: 2px;
+  background: #14171a;
+  aspect-ratio: 1;
+}
+
+.contents li img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The window with the spinning reel. */
+.reel-dialog {
+  width: min(698px, calc(100vw - 16px));
+  padding: 0;
+  border: 0;
+  background: #131a23;
+  color: #d3d6d8;
+}
+
+.reel-dialog::backdrop {
+  background: rgb(0 0 0 / 0.85);
+}
+
+.reel-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding: 0 12px;
+  background: #2e353d;
+  color: #fff;
+}
+
+.reel-dialog h2 {
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.reel-dialog .close {
+  background: none;
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.reel {
+  position: relative;
+  width: min(100%, 526px);
+  height: 132px;
+  margin: 16px auto 0;
+  overflow: hidden;
+}
+
+/* The two arrows that point at the item in the middle. */
+.reel::before,
+.reel::after {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  width: 16px;
+  height: 8px;
+  background: #a7adb2;
+  content: '';
+  translate: -50%;
+}
+
+.reel::before {
+  top: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.reel::after {
+  bottom: 0;
+  clip-path: polygon(0 100%, 100% 100%, 50% 0);
+}
+
+.reel ul {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  will-change: transform;
+}
+
+/* 130px and a gap of 2px. TrophyOpener.jsx has the same total as CELL. */
+.reel li {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 130px;
+  height: 132px;
+  margin-right: 2px;
+  padding: 3px;
+  border: 1px solid var(--rarity, #b1afa0);
+  background: #1b2229;
+}
+
+.reel li img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.reel {
+  mask-image: linear-gradient(to right, transparent, #000 25% 75%, transparent);
+}
+
+.received {
+  display: grid;
+  align-content: end;
+  justify-content: center;
+  min-height: 150px;
+  padding: 16px;
+}
+
+.received [class*='rarity-'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rarity, #fff);
+}
+
+.received img {
+  width: 28px;
+  height: 28px;
+}
+
+.received .chance {
+  color: #a9b2b6;
+  font-size: 0.875rem;
+}
+
+.reel-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px;
+  border-top: 1px solid #2a323b;
+}
+
+.reel-dialog footer button {
+  min-width: 128px;
+  padding: 4px 16px;
+  border-radius: 0;
+  background: #3a474e;
+  color: #fff;
+}
+
+.reel-dialog footer button:hover {
+  background: #dfe1e1;
+  color: #14171a;
+}
+
 /* A dark band across the whole screen. */
 .purchase {
   width: 100%;
@@ -668,9 +919,20 @@ footer,
   text-align: center;
 }
 
-.reward-card .title.ultra-rare,
-.reward-card .ultra-rare {
-  color: #dc6ce8;
+.rarity-uncommon {
+  --rarity: #28cc56;
+}
+
+.rarity-rare {
+  --rarity: #4281ff;
+}
+
+.rarity-ultra-rare {
+  --rarity: #d52ad0;
+}
+
+.reward-card [class*='rarity-'] {
+  color: var(--rarity, #fff);
 }
 
 .reward-card .large {
@@ -686,6 +948,43 @@ footer,
   height: 88px;
   margin: 8px 0;
   object-fit: contain;
+}
+
+/* A coupon has the wide picture and the spacing of the game's card. */
+.reward-card.coupon {
+  width: min(370px, calc(100vw - 16px));
+}
+
+.coupon .large {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.coupon .market,
+.coupon .coupon-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.coupon .market {
+  color: #fbe492;
+}
+
+.coupon .market img {
+  height: 16px;
+}
+
+.coupon .coupon-item {
+  margin: 4px 0;
+}
+
+.coupon .coupon-item img {
+  height: 20px;
+}
+
+.coupon .tags {
+  margin: 8px 0;
 }
 
 /* A booster, order or wager, with its parts on top of a background. RewardPicture.jsx sets

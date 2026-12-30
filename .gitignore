@@ -5,3 +5,7 @@ dist
 
 # Real reward icons stay on your own computer
 src/icons/**/*.png
+
+# So do real sounds
+src/sounds/*.mp3
+src/sounds/*.ogg

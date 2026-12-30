@@ -43,6 +43,7 @@ function defaultIcons(item, crate) {
         : ['vehicle']
     case 'booster':
       return ['booster']
+    case 'skin':
     case 'milestone':
       return ['item']
     default:
