@@ -8,12 +8,16 @@ import PurchaseDialog from './PurchaseDialog.jsx'
 import { rarityClass } from './rarity.js'
 import RewardCard from './RewardCard.jsx'
 import { playSound, prepareSounds } from './sounds/index.js'
-import { makeReel, trophyContents } from './trophy.js'
+import { makeReel, stopOffset, trophyContents } from './trophy.js'
 
 // How many items show before "Show" is pressed.
 const PREVIEW = 12
-// How long the reel spins.
-const SPIN_MS = 7000
+// How long the reel spins, slowing down all the way. Then it rests for a moment, and moves
+// to the middle of the item it stopped on.
+const SPIN_MS = 10500
+const REST_MS = 300
+const SETTLE_MS = 700
+const TOTAL_MS = SPIN_MS + REST_MS + SETTLE_MS
 // The width of an item on the reel, with its gap. Matches .reel in index.css.
 const CELL = 132
 // The shortest time between two ticks, so they don't blur together at full speed.
@@ -139,14 +143,15 @@ function ReelDialog({ reel, wonIndex, crate, showOdds, sound, onStop, onClose })
     if (!dialog.current.open) dialog.current.showModal()
     const position = (cells) => ({ transform: `translateX(${-cells * CELL}px)` })
     const middle = wonIndex + 0.5
-    // Like in the game, it stops somewhere on the item and then moves to its middle.
+    const stop = position(middle + stopOffset())
     const animation = strip.current.animate(
       [
-        { ...position(2), easing: 'cubic-bezier(0.12, 0.6, 0.12, 1)' },
-        { ...position(middle + (Math.random() - 0.5) * 0.8), offset: 0.93, easing: 'ease-in-out' },
+        { ...position(2), easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+        { ...stop, offset: SPIN_MS / TOTAL_MS },
+        { ...stop, offset: (SPIN_MS + REST_MS) / TOTAL_MS, easing: 'ease-in-out' },
         position(middle),
       ],
-      { duration: prefersReducedMotion() ? 0 : SPIN_MS, fill: 'forwards' },
+      { duration: prefersReducedMotion() ? 0 : TOTAL_MS, fill: 'forwards' },
     )
     let frame
     let lastItem = null

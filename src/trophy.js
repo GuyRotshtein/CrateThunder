@@ -24,6 +24,14 @@ export function makeReel(contents, won, random = Math.random) {
   return { reel, wonIndex: BEFORE }
 }
 
+// How far from the middle of the item the reel stops at first, in items. An edge is at 0.5.
+// It's usually close to one, so it looks like it could still be the item next to it.
+export function stopOffset(random = Math.random) {
+  const side = random() < 0.5 ? -1 : 1
+  const nearEdge = random() < 0.85
+  return side * (nearEdge ? 0.41 + random() * 0.06 : random() * 0.41)
+}
+
 const sortName = ({ vehicle, name }) => vehicle && `${vehicle.name} ${name ?? ''}`
 
 // Everything a trophy can give, as on the Market: the skins from A to Z, then the rest.

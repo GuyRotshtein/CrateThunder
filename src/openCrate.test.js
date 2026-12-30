@@ -17,7 +17,7 @@ import { orders } from './orders.js'
 import { searchCrates } from './searchCrates.js'
 import { sortCrates } from './sortCrates.js'
 import { sortRewards } from './sortRewards.js'
-import { makeReel, trophyContents } from './trophy.js'
+import { makeReel, stopOffset, trophyContents } from './trophy.js'
 import { wagers } from './wagers.js'
 import vehicles from './vehicles/vehicles.json' with { type: 'json' }
 
@@ -382,6 +382,14 @@ test('the reel stops on the item that was won, which shows once', () => {
     const same = reel.filter((item) => couponName(item) === couponName(won) && item.thumb === won.thumb)
     assert.equal(same.length, 1)
   }
+})
+
+test('the reel usually stops near an edge of the item, but never past it', () => {
+  const random = seededRandom(1)
+  const offsets = Array.from({ length: 1000 }, () => stopOffset(random))
+  assert.ok(offsets.every((offset) => Math.abs(offset) < 0.48))
+  assert.ok(offsets.filter((offset) => Math.abs(offset) > 0.4).length > 700)
+  assert.ok(offsets.some((offset) => offset > 0) && offsets.some((offset) => offset < 0))
 })
 
 test('a skin is named after its vehicle', () => {
