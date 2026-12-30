@@ -5,6 +5,9 @@ page then uses the `.png` by itself, for example `golden_eagles.png` instead of
 `golden_eagles.svg`. Icons can be any size and shape. `.avif`, `.webp` and
 `.jpg` work too.
 
+Git ignores `.png` files in this folder, so they stay on your computer and are not
+uploaded by accident. The other types are not ignored.
+
 | Icon | Used for |
 | --- | --- |
 | `silver_1k` | Silver Lions, up to 99,999 |
