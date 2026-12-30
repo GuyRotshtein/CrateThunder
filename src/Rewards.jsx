@@ -1,9 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { describeChance, describeItem } from './describeItem.js'
 import { flagFor } from './flags/index.js'
-import { picturesFor } from './icons/index.js'
-import Picture from './Picture.jsx'
 import RewardCard from './RewardCard.jsx'
+import RewardPicture from './RewardPicture.jsx'
 
 // The rewards of one purchase in a row. Each one shows an info card when the mouse is
 // over it, when it's tapped, or when it has the keyboard focus. While `revealing`,
@@ -107,7 +106,7 @@ function Reward({
           onAnimationStart={(event) => scrollToReward(event.currentTarget.closest('li'))}
           onAnimationEnd={() => setShown(true)}
         >
-          <Picture sources={picturesFor(item, crate)} />
+          <RewardPicture item={item} crate={crate} />
         </span>
         <strong>
           {flag && <img className="flag" src={flag} alt={item.nation} />}

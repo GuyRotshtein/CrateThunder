@@ -47,6 +47,9 @@ function defaultIcons(item, crate) {
   }
 }
 
+// The characters of a booster's number, as file names in src/icons/booster_numbers.
+export const boosterCharacters = (percent) => ['plus', ...String(percent), 'percent']
+
 // The icons that fit an item, best first, as paths in src/icons without the file
 // extension. The later ones stand in while an earlier one has no file yet.
 export function iconNames(item, crate) {

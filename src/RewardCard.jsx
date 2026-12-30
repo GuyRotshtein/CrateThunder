@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom'
 import { describeCard } from './describeCard.js'
 import { flagFor } from './flags/index.js'
 import { formatNumber } from './format.js'
-import { picturesFor, smallPicturesFor } from './icons/index.js'
+import { smallPicturesFor } from './icons/index.js'
 import Picture from './Picture.jsx'
+import RewardPicture from './RewardPicture.jsx'
 
 // The space kept between the card and the edges of the window.
 const MARGIN = 8
@@ -48,7 +49,7 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
       <strong className={item.rarity === 'Ultra Rare' ? 'title ultra-rare' : 'title'}>
         {title}
       </strong>
-      <Picture className={wager ? 'small' : 'large'} sources={picturesFor(item, crate)} />
+      <RewardPicture className={wager ? 'small' : 'large'} item={item} crate={crate} />
       {kind && <p>{kind}</p>}
       {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} />}
       {tags.length > 0 && (
