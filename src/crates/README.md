@@ -25,9 +25,9 @@ export default {
     {
       oneOf: [
         { chance: 60, type: 'silver', amount: 30000 },
-        { chance: 25, type: 'booster', amount: 1, currency: 'RP', percent: 50, matches: 3 },
+        { chance: 25, type: 'booster', amount: 1, currency: 'RP', percent: 50, matches: 1 },
         { chance: 14, type: 'item', kind: 'Decal', name: 'Example decal' },
-        { chance: 1, type: 'vehicle', name: 'Example tank', nation: 'USA', rank: 3 },
+        { chance: 1, type: 'vehicle', id: 'us_t30' },
       ],
     },
   ],
@@ -84,11 +84,23 @@ export default {
 | `talisman` | `rank` |
 | `wager` | `name`, such as `'Wing Breaker'` |
 | `order` | `name`, such as `'Blind Hunt'` |
-| `vehicle` | `name`, and optionally `nation`, `rank` and `id` (for its icon) |
+| `vehicle` | `id`. See [Vehicles](#vehicles) |
 | `item` | `kind` (such as `'Decal'`), `name` |
 
 Each reward gets its icon by itself. See [the icon guide](../icons/README.md) for the
 file names and for the names of the wagers and orders.
+
+Any item can also have a `description`, which its info card shows.
+
+## Vehicles
+
+A vehicle only needs its `id`, which is the last part of its address on the
+[War Thunder Wiki](https://wiki.warthunder.com): the T30 is at
+`wiki.warthunder.com/unit/us_t30`, so its id is `us_t30`. Its name, nation, class and
+pictures come by themselves.
+
+If the vehicle isn't in `src/vehicles/vehicles.json` yet, add it to your crate file and
+run `npm run add-vehicles`. See [the vehicle guide](../vehicles/README.md).
 
 ## Boosters
 
@@ -107,7 +119,7 @@ does. A size with twice the `chance` of another drops twice as often:
   amount: 1,
   sizes: [
     { percent: 20, matches: 10, chance: 2 },
-    { percent: 50, matches: 3, chance: 1 },
+    { percent: 50, matches: 1, chance: 1 },
   ],
 }
 ```

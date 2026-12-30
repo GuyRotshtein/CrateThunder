@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import AmountPicker from './AmountPicker.jsx'
-import { describeChance, describeItem } from './describeItem.js'
+import { describeItem } from './describeItem.js'
 import { formatNumber, plural } from './format.js'
-import { iconFor } from './icons/index.js'
 import { newInventory, openCrates } from './openCrate.js'
 import PurchaseDialog from './PurchaseDialog.jsx'
+import Rewards from './Rewards.jsx'
 import { sortRewards } from './sortRewards.js'
 
 // Matches the length of the crate-open animation in index.css.
@@ -73,16 +73,13 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
       <section className="opener">
         <div ref={scene} className={showRewards ? 'scene' : 'scene glow'} aria-live="polite">
           {showRewards ? (
-            <ul className={phase === 'revealing' ? 'rewards revealing' : 'rewards'}>
-              {items.map((item, index) => (
-                <Reward
-                  key={index}
-                  item={item}
-                  delay={revealDelay(index)}
-                  crate={crate}
-                />
-              ))}
-            </ul>
+            <Rewards
+              items={items}
+              crate={crate}
+              revealing={phase === 'revealing'}
+              revealDelay={revealDelay}
+              revealMs={REVEAL_MS}
+            />
           ) : (
             <img
               className={opening ? 'crate opening' : 'crate'}
@@ -132,37 +129,6 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
         />
       )}
     </>
-  )
-}
-
-// Keeps the reward being revealed in view when the row is too wide for the screen.
-function scrollToReward(reward) {
-  const row = reward.parentElement
-  const { left, width } = reward.getBoundingClientRect()
-  const rowBox = row.getBoundingClientRect()
-  const offset = left + width / 2 - (rowBox.left + rowBox.width / 2)
-  row.scrollBy({ left: offset, behavior: 'smooth' })
-}
-
-function Reward({ item, delay, crate }) {
-  const { kind, name, detail } = describeItem(item, crate)
-  const chance = describeChance(item, crate)
-  return (
-    <li
-      className={`reward ${item.type}`}
-      style={{ '--delay': `${delay}ms`, '--duration': `${REVEAL_MS}ms` }}
-    >
-      <img
-        src={iconFor(item, crate)}
-        alt=""
-        height="96"
-        onAnimationStart={(event) => scrollToReward(event.currentTarget.parentElement)}
-      />
-      <strong>{name}</strong>
-      <span>{kind}</span>
-      {detail && <span>{detail}</span>}
-      {chance && <span className="chance">{chance}</span>}
-    </li>
   )
 }
 

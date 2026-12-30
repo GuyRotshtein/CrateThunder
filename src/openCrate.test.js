@@ -7,11 +7,13 @@ import holidayFile from './crates/ge/holiday_ge_2024.js'
 import holidayBoxFile from './crates/ge/holiday_ge_2026.js'
 import snowmanFile from './crates/sl/snowman_sl_2026.js'
 import { prepareCrate } from './crates/prepareCrate.js'
-import { iconNames, silverIcon } from './iconNames.js'
+import { describeCard } from './describeCard.js'
+import { boosterCharacters, iconNames, silverIcon } from './iconNames.js'
 import { newInventory, openCrate, openCrates } from './openCrate.js'
 import { searchCrates } from './searchCrates.js'
 import { sortCrates } from './sortCrates.js'
 import { sortRewards } from './sortRewards.js'
+import vehicles from './vehicles/vehicles.json' with { type: 'json' }
 
 const holidayCrate = prepareCrate('ge', 'holiday_ge_2024.js', holidayFile)
 const holidayBox = prepareCrate('ge', 'holiday_ge_2026.js', holidayBoxFile)
@@ -67,6 +69,38 @@ test('a mistake in a crate file is explained', () => {
   assert.throws(() => prepareCrate('sl', 'test.js', undefined), /export default/)
 })
 
+test('a crate file only needs the id of a vehicle', () => {
+  const open = (item) => openCrate(makeCrate('regular', [item]), newInventory).items[0]
+  const { name, nation, rank } = open({ type: 'vehicle', id: 'd_510c' })
+  assert.deepEqual([name, nation, rank], ['D.510C', 'China', 1])
+  assert.equal(open({ type: 'vehicle', id: 'd_510c', name: 'My name' }).name, 'My name')
+  assert.equal(open({ type: 'vehicle', rank: 1, from: ['d_510c'] }).name, 'D.510C')
+  assert.throws(() => open({ type: 'vehicle', id: 'no_such_id' }), /npm run add-vehicles/)
+})
+
+test('every vehicle has what its reward shows', () => {
+  for (const [id, vehicle] of Object.entries(vehicles)) {
+    for (const field of ['name', 'nation', 'class', 'rank', 'battleRating']) {
+      assert.ok(vehicle[field], `${id} has no ${field}`)
+    }
+    const flag = vehicle.nation.toLowerCase().replaceAll(' ', '_')
+    assert.ok(existsSync(new URL(`./flags/${flag}.svg`, import.meta.url)), `${id} has no flag`)
+  }
+})
+
+test('every reward in the crates has a title for its card', () => {
+  for (const crate of [holidayCrate, holidayBox, prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile)]) {
+    for (let seed = 0; seed < 300; seed++) {
+      for (const item of openCrate(crate, newInventory, seededRandom(seed)).items) {
+        const { title, lines } = describeCard(item, crate)
+        const text = JSON.stringify(lines)
+        assert.ok(title, JSON.stringify(item))
+        assert.ok(!/undefined|NaN/.test(`${title} ${text}`), `${title}: ${text}`)
+      }
+    }
+  }
+})
+
 test('the Silver Lions icon depends on the amount', () => {
   for (const [amount, icon] of [
     [500, 'silver_1k'],
@@ -101,6 +135,7 @@ test('each type of reward has an icon', () => {
     'wager',
   ])
   assert.deepEqual(iconNames({ type: 'vehicle', id: 'd_510c' }, crate), [
+    'vehicles/large/d_510c',
     'vehicles/d_510c',
     'vehicle',
   ])
@@ -157,7 +192,7 @@ test('the Snowman only gives its own booster sizes', () => {
     const key = `${item.percent}% for ${item.matches}`
     counts[key] = (counts[key] ?? 0) + 1
   }
-  assert.deepEqual(Object.keys(counts).sort(), ['20% for 10', '30% for 5', '50% for 3'])
+  assert.deepEqual(Object.keys(counts).sort(), ['20% for 10', '30% for 5', '50% for 1'])
   assert.ok(Math.abs(boosters / 100000 - 1705 / 8260) < 0.01)
   assert.ok(Math.abs(counts['20% for 10'] / boosters - 0.56) < 0.02)
   assert.ok(Math.abs(counts['30% for 5'] / boosters - 0.28) < 0.02)
@@ -347,4 +382,13 @@ test('sorting by price puts GE crates first, then SL, then Update', () => {
     sortCrates(crates, { by: 'price', descending }).map(({ name }) => name)
   assert.deepEqual(names(false), ['ge cheap', 'ge', 'sl cheap', 'sl', 'update'])
   assert.deepEqual(names(true), ['ge', 'ge cheap', 'sl', 'sl cheap', 'update'])
+})
+
+test('every booster size has a picture for each character of its number', () => {
+  assert.deepEqual(boosterCharacters(150), ['plus', '1', '5', '0', 'percent'])
+  for (const { percent } of boosterSizes) {
+    for (const name of boosterCharacters(percent)) {
+      assert.ok(existsSync(new URL(`icons/booster_numbers/${name}.svg`, import.meta.url)), name)
+    }
+  }
 })

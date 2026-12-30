@@ -51,7 +51,8 @@ export default function App() {
       )}
       <footer>
         Unofficial fan project, not affiliated with Gaijin Entertainment. No
-        real purchases or prizes.
+        real purchases or prizes. Vehicle pictures and data are from the{' '}
+        <a href="https://wiki.warthunder.com">War Thunder Wiki</a>, © Gaijin Games Kft.
       </footer>
     </div>
   )

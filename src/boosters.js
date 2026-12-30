@@ -18,7 +18,7 @@ export const boosterSizes = [
   { percent: 15, matches: 10, chance: 14 },
   { percent: 20, matches: 10, chance: 14 },
   { percent: 25, matches: 5, chance: 12 },
-  { percent: 50, matches: 3, chance: 10 },
+  { percent: 50, matches: 1, chance: 10 },
   { percent: 75, matches: 2, chance: 6 },
   { percent: 100, matches: 1, chance: 5 },
   { percent: 150, matches: 1, chance: 3 },

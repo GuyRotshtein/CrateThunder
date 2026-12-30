@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
+    "add-vehicles": "node scripts/add-vehicles.js",
     "vehicle-icons": "node scripts/vehicle-icons.js"
   },
   "dependencies": {
