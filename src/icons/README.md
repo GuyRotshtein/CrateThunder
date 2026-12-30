@@ -15,8 +15,9 @@ uploaded by accident. The other types are not ignored.
 | `silver_1m` | Silver Lions, 1,000,000 and up |
 | `golden_eagles` | Golden Eagles |
 | `premium` | Premium time |
-| `booster_rp` | Background of Research Points boosters, without the number |
-| `booster_sl` | Background of Silver Lions boosters, without the number |
+| `booster` | Background of every booster, without the number |
+| `booster_rp` | Research Points, in the bottom right corner of a booster |
+| `booster_sl` | Silver Lions, in the bottom right corner of a booster |
 | `backup` | Universal backups |
 | `talisman` | Talismans |
 | `key` | Keys refunded by an Update crate |
@@ -25,17 +26,17 @@ uploaded by accident. The other types are not ignored.
 | `order` | Orders without an icon in `orders/` |
 | `vehicle` | Vehicles whose picture can't be loaded |
 
-## Booster numbers
+## Boosters
 
-The page draws a booster's number on its background, so there's no picture for each size.
-The number is made of these pictures in `booster_numbers/`:
+The page puts a booster together from `booster`, its number, and `booster_rp` or
+`booster_sl`, so there's no picture for each size. The number is made of
+these pictures in `digits/`, named like the game's own files:
 
-- `0` to `9`
-- `plus` and `percent`, for the `+` and `%`. Delete the placeholder of one to leave it out.
+- `item_num_0` to `item_num_9`
+- `item_plus` and `item_percent`, for the `+` and `%`
 
-Crop each picture close to the character, upright, with a transparent background. They are
-all drawn at the same height, except that `plus` is a bit smaller. The place, size and tilt
-of the number are at the top of `src/RewardPicture.jsx`.
+They are already tilted, and the page only places them. The place and size of every part
+are at the top of `src/RewardPicture.jsx`.
 
 ## Wagers and orders
 

@@ -1,4 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect x="2" y="2" width="60" height="60" rx="8" fill="#1d201a" stroke="#c9ced3" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="44" y="49" fill="#c9ced3" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700">SL</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <text x="14" y="16" fill="#c9ced3" text-anchor="middle" dominant-baseline="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="700">SL</text>
 </svg>

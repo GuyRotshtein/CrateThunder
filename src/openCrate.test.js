@@ -385,10 +385,16 @@ test('sorting by price puts GE crates first, then SL, then Update', () => {
 })
 
 test('every booster size has a picture for each character of its number', () => {
-  assert.deepEqual(boosterCharacters(150), ['plus', '1', '5', '0', 'percent'])
+  assert.deepEqual(boosterCharacters(150), [
+    'item_plus',
+    'item_num_1',
+    'item_num_5',
+    'item_num_0',
+    'item_percent',
+  ])
   for (const { percent } of boosterSizes) {
     for (const name of boosterCharacters(percent)) {
-      assert.ok(existsSync(new URL(`icons/booster_numbers/${name}.svg`, import.meta.url)), name)
+      assert.ok(existsSync(new URL(`icons/digits/${name}.svg`, import.meta.url)), name)
     }
   }
 })

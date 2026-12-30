@@ -39,7 +39,7 @@ function defaultIcons(item, crate) {
         ? [`vehicles/large/${item.id}`, `vehicles/${item.id}`, 'vehicle']
         : ['vehicle']
     case 'booster':
-      return [`booster_${item.currency.toLowerCase()}`]
+      return ['booster']
     case 'milestone':
       return ['item']
     default:
@@ -47,8 +47,12 @@ function defaultIcons(item, crate) {
   }
 }
 
-// The characters of a booster's number, as file names in src/icons/booster_numbers.
-export const boosterCharacters = (percent) => ['plus', ...String(percent), 'percent']
+// The characters of a booster's number, as file names in src/icons/digits.
+export const boosterCharacters = (percent) => [
+  'item_plus',
+  ...[...String(percent)].map((digit) => `item_num_${digit}`),
+  'item_percent',
+]
 
 // The icons that fit an item, best first, as paths in src/icons without the file
 // extension. The later ones stand in while an earlier one has no file yet.
