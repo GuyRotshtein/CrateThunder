@@ -7,6 +7,7 @@ import Picture from './Picture.jsx'
 import PurchaseDialog from './PurchaseDialog.jsx'
 import { rarityClass } from './rarity.js'
 import RewardCard from './RewardCard.jsx'
+import { playSound, prepareSounds } from './sounds/index.js'
 import { makeReel, trophyContents } from './trophy.js'
 
 // How many items show before "Show" is pressed.
@@ -15,17 +16,24 @@ const PREVIEW = 12
 const SPIN_MS = 7000
 // The width of an item on the reel, with its gap. Matches .reel in index.css.
 const CELL = 132
+// The shortest time between two ticks, so they don't blur together at full speed.
+const TICK_MS = 50
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The page of a crate with `layout: 'trophy'`, like a trophy on the Market.
-export default function TrophyOpener({ crate, showOdds, inventory, onInventoryChange }) {
+export default function TrophyOpener({ crate, showOdds, sound, inventory, onInventoryChange }) {
   const contents = useMemo(() => trophyContents(crate), [crate])
   const [expanded, setExpanded] = useState(false)
   const [confirming, setConfirming] = useState(false)
   // What is being opened: { reel, wonIndex, inventory }.
   const [opening, setOpening] = useState(null)
+
+  function startConfirming() {
+    if (sound) prepareSounds()
+    setConfirming(true)
+  }
 
   function open() {
     const result = openCrate(crate, inventory)
@@ -60,7 +68,7 @@ export default function TrophyOpener({ crate, showOdds, inventory, onInventoryCh
             ))}
           </ul>
         </div>
-        <button className="open" onClick={() => setConfirming(true)}>
+        <button className="open" onClick={startConfirming}>
           Consume ({crate.category.formatPrice(crate.price)})
         </button>
         <p className="note">
@@ -82,6 +90,7 @@ export default function TrophyOpener({ crate, showOdds, inventory, onInventoryCh
           {...opening}
           crate={crate}
           showOdds={showOdds}
+          sound={sound}
           onStop={() => onInventoryChange(opening.inventory)}
           onClose={() => setOpening(null)}
         />
@@ -119,7 +128,7 @@ function ContentsItem({ item, crate }) {
   )
 }
 
-function ReelDialog({ reel, wonIndex, crate, showOdds, onStop, onClose }) {
+function ReelDialog({ reel, wonIndex, crate, showOdds, sound, onStop, onClose }) {
   const dialog = useRef(null)
   const strip = useRef(null)
   const spin = useRef(null)
@@ -139,10 +148,31 @@ function ReelDialog({ reel, wonIndex, crate, showOdds, onStop, onClose }) {
       ],
       { duration: prefersReducedMotion() ? 0 : SPIN_MS, fill: 'forwards' },
     )
-    animation.onfinish = () => setStopped(true)
+    let frame
+    let lastItem = null
+    let lastTick = 0
+    // Ticks whenever another item reaches the middle.
+    function tick(now) {
+      frame = requestAnimationFrame(tick)
+      const { m41 } = new DOMMatrix(getComputedStyle(strip.current).transform)
+      const item = Math.floor(-m41 / CELL)
+      if (item === lastItem || now - lastTick < TICK_MS) return
+      if (lastItem !== null) playSound('reel_tick')
+      lastItem = item
+      lastTick = now
+    }
+    if (sound) frame = requestAnimationFrame(tick)
+    animation.onfinish = () => {
+      cancelAnimationFrame(frame)
+      if (sound) playSound('reel_land')
+      setStopped(true)
+    }
     spin.current = animation
-    return () => animation.cancel()
-  }, [wonIndex])
+    return () => {
+      cancelAnimationFrame(frame)
+      animation.cancel()
+    }
+  }, [wonIndex, sound])
 
   // The crate only counts as opened once the reel shows what it gave.
   function finish() {

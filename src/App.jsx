@@ -15,6 +15,7 @@ export default function App() {
   const [view, setView] = useState(defaultView)
   // Kept here so it stays on when going to another crate.
   const [showOdds, setShowOdds] = useState(false)
+  const [sound, setSound] = useState(true)
   const crate = crates.find((candidate) => crateHref(candidate) === hash)
   const Opener = crate?.layout === 'trophy' ? TrophyOpener : CrateOpener
   const title = crate
@@ -38,20 +39,33 @@ export default function App() {
             <a className="home-link" href={homeHref}>
               Home
             </a>
-            <label className="show-odds">
-              <input
-                type="checkbox"
-                checked={showOdds}
-                onChange={(event) => setShowOdds(event.target.checked)}
-              />
-              Show odds
-            </label>
+            <div className="options">
+              {crate.layout === 'trophy' && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={sound}
+                    onChange={(event) => setSound(event.target.checked)}
+                  />
+                  Sound
+                </label>
+              )}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={showOdds}
+                  onChange={(event) => setShowOdds(event.target.checked)}
+                />
+                Show odds
+              </label>
+            </div>
           </header>
           <main>
             <Opener
               key={crate.id}
               crate={crate}
               showOdds={showOdds}
+              sound={sound}
               inventory={inventories[crate.id] ?? newInventory}
               onInventoryChange={(inventory) =>
                 setInventories({ ...inventories, [crate.id]: inventory })
