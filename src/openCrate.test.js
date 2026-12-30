@@ -92,9 +92,10 @@ test('every reward in the crates has a title for its card', () => {
   for (const crate of [holidayCrate, holidayBox, prepareCrate('sl', 'snowman_sl_2026.js', snowmanFile)]) {
     for (let seed = 0; seed < 300; seed++) {
       for (const item of openCrate(crate, newInventory, seededRandom(seed)).items) {
-        const { title, text } = describeCard(item, crate)
+        const { title, lines } = describeCard(item, crate)
+        const text = JSON.stringify(lines)
         assert.ok(title, JSON.stringify(item))
-        assert.ok(!/undefined|NaN/.test(`${title} ${text ?? ''}`), `${title}: ${text}`)
+        assert.ok(!/undefined|NaN/.test(`${title} ${text}`), `${title}: ${text}`)
       }
     }
   }

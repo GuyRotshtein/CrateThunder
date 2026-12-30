@@ -33,6 +33,6 @@ export const boosterSizes = [
 // getting any booster.
 export function pickBooster({ sizes = boosterSizes, ...item }, random) {
   const currency = item.currency ?? pickWeighted(boosterCurrencies, random).currency
-  const { percent, matches } = item.percent ? item : pickWeighted(sizes, random)
-  return { ...item, currency, percent, matches }
+  const { percent, matches, timeLimit } = item.percent ? item : pickWeighted(sizes, random)
+  return { ...item, currency, percent, matches, timeLimit }
 }

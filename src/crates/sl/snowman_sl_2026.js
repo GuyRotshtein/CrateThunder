@@ -35,7 +35,7 @@ const orders = [
 // https://forum.warthunder.com/t/travel-suitcase-drop-chances-what-we-found/152701
 const boosterSizes = [
   { percent: 20, matches: 10, chance: 1291 },
-  { percent: 30, matches: 5, chance: 644 },
+  { percent: 30, matches: 5, timeLimit: '1d', chance: 644 },
   { percent: 50, matches: 3, chance: 373 },
 ]
 

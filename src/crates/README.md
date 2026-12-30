@@ -129,6 +129,8 @@ If a crate always gives the same booster, add what is known:
 - `percent` and `matches`, such as `percent: 100, matches: 3`
 - `currency`, either `'RP'` or `'SL'`
 
+`timeLimit: '1d'` next to `matches` adds "(no more than 1d)" to its info card.
+
 ## Sharing chances
 
 To share one chance equally between many items, put them in a list and use `split`.
