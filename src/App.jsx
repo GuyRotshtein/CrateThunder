@@ -5,7 +5,7 @@ import HomePage, { defaultView } from './HomePage.jsx'
 import { newInventory } from './openCrate.js'
 import TrophyOpener from './TrophyOpener.jsx'
 import { siteLogo, siteName } from './site.js'
-import { crateHref, homeHref, useHash } from './useHash.js'
+import { crateHref, goBack, homeHref, useHash } from './useHash.js'
 
 export default function App() {
   const hash = useHash()
@@ -32,10 +32,10 @@ export default function App() {
       {crate ? (
         <>
           <header className="top-bar">
-            <a href={homeHref}>
-              <img src={siteLogo} alt={`${siteName} homepage`} width="48" height="48" />
+            <a className="site-name" href={homeHref}>
+              <img src={siteLogo} alt="" width="48" height="48" />
+              {siteName}
             </a>
-            <span className="site-name">{siteName}</span>
             <a className="home-link" href={homeHref}>
               Home
             </a>
@@ -60,6 +60,9 @@ export default function App() {
               </label>
             </div>
           </header>
+          <button className="back" onClick={goBack}>
+            &lt; Back
+          </button>
           <main>
             <Opener
               key={crate.id}

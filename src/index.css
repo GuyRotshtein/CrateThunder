@@ -95,12 +95,26 @@ footer,
 }
 
 .site-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-size: 1.25rem;
   font-weight: 700;
+  text-decoration: none;
 }
 
-.top-bar img {
-  display: block;
+/* Sits right below the top bar. */
+.back {
+  align-self: flex-start;
+  margin-top: -24px;
+  padding: 4px 12px;
+  background: #3a4030;
+  color: inherit;
+  font-size: 0.875rem;
+}
+
+.back:hover {
+  background: #4a513d;
 }
 
 .home-link {
