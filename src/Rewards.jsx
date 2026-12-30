@@ -74,7 +74,9 @@ function Reward({
   const { kind, name, detail } = describeItem(item, crate)
   const chance = showOdds && describeChance(item, crate)
   const currencyIcon = currencyIconFor(item)
-  const flag = item.type === 'vehicle' && flagFor(item.nation)
+  // The vehicle itself, or the one a skin is for.
+  const vehicle = item.type === 'vehicle' ? item : item.vehicle
+  const flag = vehicle && flagFor(vehicle.nation)
 
   // A pinned card stays when the mouse moves, which also happens right after a tap.
   const onHover = (event, change) => {
@@ -113,7 +115,7 @@ function Reward({
           <RewardPicture item={item} crate={crate} />
         </span>
         <strong>
-          {flag && <img className="flag" src={flag} alt={item.nation} />}
+          {flag && <img className="flag" src={flag} alt={vehicle.nation} />}
           {name}
           {currencyIcon && (
             <img className="currency" src={currencyIcon} alt={item.currency ?? 'SL'} />

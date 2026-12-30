@@ -32,6 +32,14 @@ const existing = (names) => names.map((name) => urls.get(name)).filter(Boolean)
 // The pictures for a reward, best first. If one fails to load, the next one is used.
 export function picturesFor(item, crate) {
   const names = iconNames(item, crate)
+  if (item.type === 'skin' || item.picture) {
+    return [
+      ...existing(item.icon ? [item.icon] : []),
+      ...[item.picture, item.thumb].filter(Boolean),
+      ...(item.vehicle ? [largeWikiPicture(item.vehicle.id)] : []),
+      ...existing(['item']),
+    ]
+  }
   if (item.type !== 'vehicle' || !item.id) return existing(names)
   return [
     ...existing(names.filter((name) => name !== 'vehicle')),
@@ -39,6 +47,9 @@ export function picturesFor(item, crate) {
     ...existing(['vehicle']),
   ]
 }
+
+// Shown on coupons, next to the text about the Market.
+export const marketIcon = urls.get('items_marketplace')
 
 // What goes on a booster's background: the icon of its currency, and its number as one
 // picture per character. Nothing does if the reward has an `icon` of its own, which is
@@ -82,8 +93,19 @@ export function wagerPartsFor(item) {
 }
 
 // The small side view of a vehicle, as in the game's vehicle list.
-export const smallPicturesFor = ({ id }) => [
+export const sidePicturesFor = ({ id }) => [
   ...existing([`vehicles/${id}`]),
   smallWikiPicture(id),
   ...existing(['vehicle']),
 ]
+
+// The picture of a reward where many show at once. Skins have a smaller file for that.
+export const smallPicturesFor = (item, crate) => [
+  ...(item.thumb && !urls.has(item.icon) ? [item.thumb] : []),
+  ...picturesFor(item, crate),
+]
+
+const TYPE_ICONS = { skin: 'item_type_skin', vehicle: 'item_type_blueprints' }
+
+// The small icon for the type of a coupon.
+export const typeIconFor = ({ type }) => urls.get(TYPE_ICONS[type] ?? 'item')

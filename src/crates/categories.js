@@ -29,6 +29,8 @@ export const categories = [
     label: 'Update',
     defaultPrice: 1,
     formatPrice: (price) => plural(price, 'key'),
+    // Crates opened with a key are earned in battles, so only the key is spent.
+    question: 'Are you sure you want to open',
     openLabel: (price, amount) => `Open with ${plural(price * amount, 'key')}`,
     spentLabel: 'Keys used',
   },

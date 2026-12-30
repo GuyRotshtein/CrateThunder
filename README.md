@@ -14,7 +14,8 @@ npm run dev
 files and their odds.
 
 To add a crate, see [src/crates/README.md](src/crates/README.md). To add icons
-for the rewards, see [src/icons/README.md](src/icons/README.md). The names, nations and
+for the rewards, see [src/icons/README.md](src/icons/README.md). To use your own
+sounds, see [src/sounds/README.md](src/sounds/README.md). The names, nations and
 other details of vehicles are explained in [src/vehicles/README.md](src/vehicles/README.md).
 The text on the info cards of wagers and orders is in `src/wagers.js` and `src/orders.js`.
 

@@ -1,4 +1,4 @@
-import { orderName, wagerName } from './describeItem.js'
+import { couponName, orderName, skinName, wagerName } from './describeItem.js'
 import { formatNumber, plural, rankName } from './format.js'
 import { orders } from './orders.js'
 import { wagers } from './wagers.js'
@@ -92,10 +92,14 @@ function linesOf(item) {
     const text = describeVehicle(item)
     return text ? [{ text }] : []
   }
+  if (item.type === 'skin') {
+    return [{ text: item.description ?? (item.name ? skinName(item) : 'Name missing') }]
+  }
   return item.description ? [{ text: item.description }] : describe(item)
 }
 
 function titleOf(item, crate) {
+  if (item.type === 'skin' || crate.layout === 'trophy') return couponName(item)
   switch (item.type) {
     case 'silver':
       return `${item.amount} Silver Lions`
@@ -122,17 +126,31 @@ function titleOf(item, crate) {
   }
 }
 
+// Trophies give coupons, which are exchanged for the item itself.
+function couponOf(item, crate) {
+  if (item.type === 'skin') return { text: 'Exchange coupon for a camouflage:', name: skinName(item) }
+  if (item.type === 'vehicle' && crate.layout === 'trophy') {
+    return { text: 'Exchange coupon for a vehicle:' }
+  }
+  return undefined
+}
+
 // What the info card of an item says. `lines` can have a `value` in bold, be `dim`, or
 // have a `gap` above them. A reward with its own `description` in the crate
 // file or in vehicles.json shows that.
 export function describeCard(item, crate) {
   return {
     title: titleOf(item, crate),
-    kind: item.type === 'item' ? item.kind : undefined,
+    kind: { item: item.kind, skin: 'Camouflage' }[item.type],
+    coupon: couponOf(item, crate),
     lines: linesOf(item),
     // Shown in the bottom corner with a small icon.
     amount: ['silver', 'gold'].includes(item.type) ? formatNumber(item.amount) : undefined,
-    tags: [item.rarity, ...(item.tags ?? [])].filter(Boolean),
+    tags: [
+      item.rarity,
+      // On a coupon for a vehicle, the game only shows the rarity.
+      ...(item.type === 'vehicle' && crate.layout === 'trophy' ? [] : (item.tags ?? [])),
+    ].filter(Boolean),
     wager: item.type === 'wager' ? wagers[item.name] : undefined,
   }
 }

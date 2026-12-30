@@ -32,10 +32,11 @@ export default function PurchaseDialog({ crate, amount, onConfirm, onCancel }) {
       ) : (
         <>
           <p>
-            Are you sure you want to purchase <strong>{crate.name}</strong> x
+            {crate.category.question ?? 'Are you sure you want to purchase'}{' '}
+            <strong>{crate.name}</strong> x
             <strong className="count">{amount}</strong>
             <br />
-            for <strong>{crate.category.formatPrice(crate.price * amount)}</strong>?
+            {crate.category.question ? 'with' : 'for'} <strong>{crate.category.formatPrice(crate.price * amount)}</strong>?
           </p>
           <div className="answers">
             <button onClick={() => setProcessing(true)}>Yes</button>

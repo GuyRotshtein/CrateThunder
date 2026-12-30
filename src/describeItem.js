@@ -45,10 +45,33 @@ export function describeItem(item, crate) {
         name: crate.category.formatPrice(item.amount),
         detail: `You own every ${rankName(item.rank)} vehicle`,
       }
+    case 'skin':
+      return {
+        kind: item.vehicle ? `${item.vehicle.name} camouflage` : 'Camouflage',
+        name: item.name ? `“${item.name}”` : 'Name missing',
+      }
     case 'item':
       return { kind: item.kind, name: item.name }
     case 'milestone':
       return { kind: `Reward for ${item.crates} crates`, name: item.name }
+  }
+}
+
+// The full name of a skin, like in the game: Mi-24D 'Dazzler'.
+export const skinName = ({ vehicle, name }) =>
+  [vehicle?.name, name ? `'${name}'` : vehicle ? 'camouflage' : 'Camouflage']
+    .filter(Boolean)
+    .join(' ')
+
+// What a coupon says, worded like in the game.
+export function couponName(item) {
+  switch (item.type) {
+    case 'skin':
+      return `Coupon "${skinName(item)}"${item.name ? '' : ' (name missing)'}`
+    case 'vehicle':
+      return `Coupon "${item.name} (${item.nation})"`
+    default:
+      return `Coupon "${item.name}" ${item.kind?.toLowerCase() ?? ''}`.trim()
   }
 }
 

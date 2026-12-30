@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom'
 import { describeCard } from './describeCard.js'
 import { flagFor } from './flags/index.js'
 import { formatNumber } from './format.js'
-import { picturesFor, smallPicturesFor } from './icons/index.js'
+import { marketIcon, picturesFor, sidePicturesFor, typeIconFor } from './icons/index.js'
 import Picture from './Picture.jsx'
+import { rarityClass } from './rarity.js'
 import RewardPicture from './RewardPicture.jsx'
 
 // These have a smaller picture in the game, to leave room for their text.
@@ -28,14 +29,18 @@ function place(card, anchor) {
 // opened with a tap or the keyboard, and can be scrolled.
 export default function RewardCard({ id, item, crate, anchor, pinned }) {
   const card = useRef(null)
-  const { title, kind, lines, amount, tags, wager } = describeCard(item, crate)
+  const { title, kind, coupon, lines, amount, tags, wager } = describeCard(item, crate)
 
   useLayoutEffect(() => {
     const update = () => place(card.current, anchor.current)
     update()
+    // The reward gets its width when its picture loads, which can be after the card opens.
+    const observer = new ResizeObserver(update)
+    observer.observe(anchor.current)
     window.addEventListener('scroll', update, true)
     window.addEventListener('resize', update)
     return () => {
+      observer.disconnect()
       window.removeEventListener('scroll', update, true)
       window.removeEventListener('resize', update)
     }
@@ -46,9 +51,9 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
       ref={card}
       id={id}
       role="tooltip"
-      className={pinned ? 'reward-card pinned' : 'reward-card'}
+      className={['reward-card', pinned && 'pinned', coupon && 'coupon'].filter(Boolean).join(' ')}
     >
-      <strong className={item.rarity === 'Ultra Rare' ? 'title ultra-rare' : 'title'}>
+      <strong className={`title ${rarityClass(item)}`}>
         {title}
       </strong>
       <RewardPicture
@@ -56,15 +61,30 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
         item={item}
         crate={crate}
       />
+      {coupon && (
+        <>
+          <p className="market">
+            <img src={marketIcon} alt="" />
+            This coupon can be sold on Marketplace
+          </p>
+          <p className="label">{coupon.text}</p>
+        </>
+      )}
+      {coupon?.name && (
+        <p className={`coupon-item ${rarityClass(item)}`}>
+          <img src={typeIconFor(item)} alt="" />
+          {coupon.name}
+        </p>
+      )}
       {kind && <p>{kind}</p>}
-      {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} />}
+      {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} showClass={!coupon} />}
       {tags.length > 0 && (
-        <p>
+        <p className="tags">
           Tags:{' '}
           {tags.map((tag, index) => (
             <span key={tag}>
               {index > 0 && ', '}
-              <span className={tag === 'Ultra Rare' ? 'ultra-rare' : 'tag'}>{tag}</span>
+              <span className={tag === item.rarity ? rarityClass(item) : 'tag'}>{tag}</span>
             </span>
           ))}
         </p>
@@ -86,20 +106,20 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
   )
 }
 
-function VehicleRow({ vehicle }) {
+function VehicleRow({ vehicle, showClass }) {
   const flag = flagFor(vehicle.nation)
   return (
     <div className="vehicle-row">
       {flag && <img className="flag" src={flag} alt={vehicle.nation} />}
       <div className="slot">
-        <Picture sources={smallPicturesFor(vehicle)} />
+        <Picture sources={sidePicturesFor(vehicle)} />
         <span>
           {vehicle.name}
           <br />
           {vehicle.battleRating?.toFixed(1)}
         </span>
       </div>
-      <span>{vehicle.class}</span>
+      {showClass && <span>{vehicle.class}</span>}
     </div>
   )
 }

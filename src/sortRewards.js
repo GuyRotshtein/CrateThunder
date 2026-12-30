@@ -8,6 +8,7 @@ const TYPE_ORDER = [
   'backup',
   'booster',
   'item',
+  'skin',
   'talisman',
   'vehicle',
   'refund',
