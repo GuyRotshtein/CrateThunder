@@ -19,7 +19,7 @@ const revealDelay = (index) => index * (REVEAL_MS + REVEAL_PAUSE_MS)
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export default function CrateOpener({ crate, inventory, onInventoryChange }) {
+export default function CrateOpener({ crate, showOdds, inventory, onInventoryChange }) {
   const [amount, setAmount] = useState(1)
   // 'idle', then 'confirming', 'opening' and 'revealing' for each purchase.
   const [phase, setPhase] = useState('idle')
@@ -76,6 +76,7 @@ export default function CrateOpener({ crate, inventory, onInventoryChange }) {
             <Rewards
               items={items}
               crate={crate}
+              showOdds={showOdds}
               revealing={phase === 'revealing'}
               revealDelay={revealDelay}
               revealMs={REVEAL_MS}
