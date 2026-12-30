@@ -23,7 +23,7 @@ uploaded by accident. The other types are not ignored.
 | `key` | Keys refunded by an Update crate |
 | `item` | Decals, decorations and other items |
 | `wager` | Wagers without an icon in `wagers/` |
-| `order` | Orders without an icon in `orders/` |
+| `order` | Orders that aren't in `src/orders.js` |
 | `vehicle` | Vehicles whose picture can't be loaded |
 
 ## Boosters
@@ -38,9 +38,27 @@ these pictures in `digits/`, named like the game's own files:
 They are already tilted, and the page only places them. The place and size of every part
 are at the top of `src/RewardPicture.jsx`.
 
-## Wagers and orders
+## Orders
 
-`wagers/` and `orders/` have one icon for each type. The file name is the name in the
+An order is the star `items_orders_bg` with an icon on it, both in `orders/` and named like
+the game's own files:
+
+| Icon | Order |
+| --- | --- |
+| `items_orders_ace` | AAA |
+| `items_orders_bomberman` | Antimech |
+| `items_orders_revenge` | Avenger |
+| `items_orders_score` | Be the Best! |
+| `items_orders_rus_roulette` | Blind Hunt |
+| `items_orders_streaks_master` | Domination |
+| `items_orders_universal` | Jack of All Trades |
+| `items_orders_rocketman` | Multistrike |
+
+`icon` in `src/orders.js` sets which order gets which icon.
+
+## Wagers
+
+`wagers/` has one icon for each type. The file name is the name in the
 crate file, in lower case with `_` between words: `Wing Breaker` uses
 `wagers/wing_breaker`. To add a type, add an icon with its name.
 

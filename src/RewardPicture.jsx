@@ -1,14 +1,18 @@
-import { boosterPartsFor, picturesFor } from './icons/index.js'
+import { boosterPartsFor, orderIconFor, picturesFor } from './icons/index.js'
 import Picture from './Picture.jsx'
 
-// Where the parts of a booster go, measured from the game. All of these are in pixels of
-// the game's pictures, whose background is 196 by 196.
-const BACKGROUND = 196
+// Where the parts of a picture go, measured from the game. All of these are in pixels of
+// the game's pictures, which have these widths and heights as a background.
+const BOOSTER_SIZE = 196
+const ORDER_SIZE = 208
 
-// The SL or RP icon, by its center.
+// The icon on the star of an order, by its center.
+const ORDER_ICON = { x: 105, y: 105, height: 112 }
+
+// The SL or RP icon of a booster, by its center.
 const CURRENCY = { x: 144, y: 148, height: 100 }
 
-// The number, by its center. It goes up by `slope` pixels for every pixel to the right.
+// The number of a booster, by its center. It goes up by `slope` pixels for every pixel to the right.
 // Numbers wider than `maxWidth`, like +500%, get smaller to fit.
 const NUMBER = { x: 92, y: 92, slope: 0.16, maxWidth: 95 }
 
@@ -18,12 +22,10 @@ const FIRST_DIGIT = { height: 48, distance: 25 }
 const DIGIT = { height: 48, distance: 26 }
 const PERCENT = { height: 44, distance: 31.5 }
 
-const percent = (pixels) => `${(pixels / BACKGROUND) * 100}%`
-
-const place = ({ x, y, height }) => ({
-  left: percent(x),
-  top: percent(y),
-  height: percent(height),
+const place = ({ x, y, height }, size) => ({
+  left: `${(x / size) * 100}%`,
+  top: `${(y / size) * 100}%`,
+  height: `${(height / size) * 100}%`,
 })
 
 function sizeOf(index, count) {
@@ -40,28 +42,37 @@ function placeNumber(count) {
   let offset = -width / 2
   return sizes.map(({ height, distance }) => {
     offset += distance
-    return place({
-      x: NUMBER.x + offset * scale,
-      y: NUMBER.y - offset * scale * NUMBER.slope,
-      height: height * scale,
-    })
+    const x = NUMBER.x + offset * scale
+    const y = NUMBER.y - offset * scale * NUMBER.slope
+    return place({ x, y, height: height * scale }, BOOSTER_SIZE)
   })
 }
 
-// The picture of a reward. A booster's is put together from its background, one
-// picture per character of its number, and the icon of its currency.
+// The pictures that go on top of the background, for the rewards that have any.
+function partsFor(item) {
+  const orderIcon = orderIconFor(item)
+  if (orderIcon) return [{ src: orderIcon, style: place(ORDER_ICON, ORDER_SIZE) }]
+  const booster = boosterPartsFor(item)
+  if (!booster) return []
+  const places = placeNumber(booster.number.length)
+  return [
+    ...booster.number.map((src, index) => ({ src, style: places[index] })),
+    { src: booster.currency, style: place(CURRENCY, BOOSTER_SIZE) },
+  ]
+}
+
+// The picture of a reward. Boosters and orders are put together from a background, and
+// the pictures that go on top of it.
 export default function RewardPicture({ item, crate, className = '' }) {
   const sources = picturesFor(item, crate)
-  const parts = boosterPartsFor(item)
-  if (!parts) return <Picture className={className} sources={sources} />
-  const places = placeNumber(parts.number.length)
+  const parts = partsFor(item)
+  if (parts.length === 0) return <Picture className={className} sources={sources} />
   return (
-    <span className={`${className} booster-picture`}>
+    <span className={`${className} layered-picture`}>
       <Picture sources={sources} />
-      {parts.number.map((src, index) => (
-        <img key={index} className="part" src={src} alt="" style={places[index]} />
+      {parts.map(({ src, style }, index) => (
+        <img key={index} className="part" src={src} alt="" style={style} />
       ))}
-      <img className="part" src={parts.currency} alt="" style={place(CURRENCY)} />
     </span>
   )
 }

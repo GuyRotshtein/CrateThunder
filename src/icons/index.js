@@ -1,4 +1,5 @@
-import { boosterCharacters, iconNames } from '../iconNames.js'
+import { boosterCharacters, iconNames, ORDER_BACKGROUND } from '../iconNames.js'
+import { orders } from '../orders.js'
 import { largeWikiPicture, smallWikiPicture } from '../vehicles/pictures.js'
 
 const files = import.meta.glob('./**/*.{svg,jpg,webp,avif,png}', {
@@ -42,6 +43,12 @@ export function boosterPartsFor(item) {
     currency: urls.get(`booster_${item.currency.toLowerCase()}`),
     number: boosterCharacters(item.percent).map((name) => urls.get(`digits/${name}`)),
   }
+}
+
+// The icon that goes on the star of an order, if the star is its picture.
+export function orderIconFor(item) {
+  if (item.type !== 'order' || urls.has(item.icon) || !urls.has(ORDER_BACKGROUND)) return null
+  return urls.get(`orders/${orders[item.name]?.icon}`)
 }
 
 // The small side view of a vehicle, as in the game's vehicle list.
