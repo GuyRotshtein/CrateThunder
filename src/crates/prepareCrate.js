@@ -1,4 +1,4 @@
-import vehicles from '../vehicles/vehicles.json' with { type: 'json' }
+import allVehicles from '../vehicles/vehicles.json' with { type: 'json' }
 import { categories } from './categories.js'
 
 // What each type of item must have.
@@ -21,7 +21,7 @@ function check(condition, problem) {
 }
 
 // Adds what vehicles.json has about a vehicle. What the crate file says itself wins.
-function fillVehicle(vehicle, where) {
+function fillVehicle(vehicle, where, vehicles) {
   const { id, ...own } = typeof vehicle === 'string' ? { id: vehicle } : vehicle
   if (!id) return vehicle
   check(
@@ -34,12 +34,12 @@ function fillVehicle(vehicle, where) {
 // A picture in public/crates, or a full address on another site.
 const imageUrl = (image) => (image.startsWith('https://') ? image : `/crates/${image}`)
 
-function prepareItem(rawItem, where) {
+function prepareItem(rawItem, where, vehicles) {
   let item = rawItem
   if (item.type === 'vehicle') {
     item = item.from
-      ? { ...item, from: item.from.map((vehicle) => fillVehicle(vehicle, where)) }
-      : fillVehicle(item, where)
+      ? { ...item, from: item.from.map((vehicle) => fillVehicle(vehicle, where, vehicles)) }
+      : fillVehicle(item, where, vehicles)
   }
   if (item.type === 'skin') {
     check(
@@ -47,7 +47,7 @@ function prepareItem(rawItem, where) {
       `${where} (skin) needs "vehicle", or a "thumb" or "picture" while you don't know it.`,
     )
     item = { rarity: 'Uncommon', tags: ['User-generated'], ...item }
-    if (item.vehicle) item.vehicle = fillVehicle(item.vehicle, where)
+    if (item.vehicle) item.vehicle = fillVehicle(item.vehicle, where, vehicles)
   }
   const required = REQUIRED[item.type]
   check(
@@ -89,12 +89,12 @@ function prepareItem(rawItem, where) {
   return item
 }
 
-function preparePrize(prize, where) {
+function preparePrize(prize, where, vehicles) {
   const { chance = 100 } = prize
   check(prize.oneOf?.length > 0, `${where} needs a "oneOf" list with at least one item.`)
   check(chance > 0 && chance <= 100, `${where} needs a chance between 0 and 100.`)
   const oneOf = prize.oneOf.map((item, index) =>
-    prepareItem(item, `${where}, item ${index + 1}`),
+    prepareItem(item, `${where}, item ${index + 1}`, vehicles),
   )
 
   // Items without a chance share whatever the others leave.
@@ -118,7 +118,7 @@ function preparePrize(prize, where) {
 
 // Checks what a crate file exports and fills in its defaults. Throws an error that
 // says what to fix if something is missing or doesn't add up.
-export function prepareCrate(categoryId, file, crate) {
+export function prepareCrate(categoryId, file, crate, vehicles = allVehicles) {
   const category = categories.find(({ id }) => id === categoryId)
   check(crate, 'The file needs "export default { ... }".')
   const price = crate.price ?? category.defaultPrice
@@ -151,7 +151,7 @@ export function prepareCrate(categoryId, file, crate) {
     maxOpen,
     image: imageUrl(crate.image ?? 'placeholder.svg'),
     prizes: crate.prizes.map((prize, index) =>
-      preparePrize(prize, `Prize ${index + 1}`),
+      preparePrize(prize, `Prize ${index + 1}`, vehicles),
     ),
   }
 }

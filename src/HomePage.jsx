@@ -36,6 +36,11 @@ export default function HomePage({ view, onViewChange }) {
         <img src={siteLogo} alt="" width="120" height="120" />
         <h1>{siteName}</h1>
         <p>{siteDescription}</p>
+        {import.meta.env.DEV && (
+          <a className="home-link" href="#/admin">
+            Edit crates
+          </a>
+        )}
       </header>
       <main>
         {brokenCrates.map(({ file, problem }) => (
