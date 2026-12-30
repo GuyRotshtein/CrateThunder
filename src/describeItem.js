@@ -45,6 +45,8 @@ export function describeItem(item, crate) {
         name: crate.category.formatPrice(item.amount),
         detail: `You own every ${rankName(item.rank)} vehicle`,
       }
+    case 'skin':
+      return { kind: `${item.vehicle.name} camouflage`, name: `“${item.name}”` }
     case 'item':
       return { kind: item.kind, name: item.name }
     case 'milestone':

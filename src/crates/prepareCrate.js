@@ -12,6 +12,7 @@ const REQUIRED = {
   wager: ['name'],
   order: ['name'],
   vehicle: [],
+  skin: ['vehicle', 'name'],
   item: ['kind', 'name'],
 }
 
@@ -36,6 +37,9 @@ function prepareItem(rawItem, where) {
     item = item.from
       ? { ...item, from: item.from.map((vehicle) => fillVehicle(vehicle, where)) }
       : fillVehicle(item, where)
+  }
+  if (item.type === 'skin' && item.vehicle) {
+    item = { ...item, vehicle: fillVehicle(item.vehicle, where) }
   }
   const required = REQUIRED[item.type]
   check(

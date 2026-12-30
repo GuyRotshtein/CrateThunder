@@ -33,9 +33,13 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
   useLayoutEffect(() => {
     const update = () => place(card.current, anchor.current)
     update()
+    // The reward gets its width when its picture loads, which can be after the card opens.
+    const observer = new ResizeObserver(update)
+    observer.observe(anchor.current)
     window.addEventListener('scroll', update, true)
     window.addEventListener('resize', update)
     return () => {
+      observer.disconnect()
       window.removeEventListener('scroll', update, true)
       window.removeEventListener('resize', update)
     }
@@ -58,6 +62,7 @@ export default function RewardCard({ id, item, crate, anchor, pinned }) {
       />
       {kind && <p>{kind}</p>}
       {item.type === 'vehicle' && item.id && <VehicleRow vehicle={item} />}
+      {item.type === 'skin' && <VehicleRow vehicle={item.vehicle} />}
       {tags.length > 0 && (
         <p>
           Tags:{' '}

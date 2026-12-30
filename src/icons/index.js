@@ -32,6 +32,14 @@ const existing = (names) => names.map((name) => urls.get(name)).filter(Boolean)
 // The pictures for a reward, best first. If one fails to load, the next one is used.
 export function picturesFor(item, crate) {
   const names = iconNames(item, crate)
+  if (item.type === 'skin') {
+    return [
+      ...existing(item.icon ? [item.icon] : []),
+      ...(item.picture ? [item.picture] : []),
+      largeWikiPicture(item.vehicle.id),
+      ...existing(['item']),
+    ]
+  }
   if (item.type !== 'vehicle' || !item.id) return existing(names)
   return [
     ...existing(names.filter((name) => name !== 'vehicle')),

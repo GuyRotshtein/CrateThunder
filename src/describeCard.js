@@ -117,6 +117,8 @@ function titleOf(item, crate) {
       return orderName(item)
     case 'vehicle':
       return item.nation ? `${item.name} (${item.nation})` : item.name
+    case 'skin':
+      return `${item.vehicle.name} — “${item.name}”`
     default:
       return item.name
   }
@@ -128,7 +130,7 @@ function titleOf(item, crate) {
 export function describeCard(item, crate) {
   return {
     title: titleOf(item, crate),
-    kind: item.type === 'item' ? item.kind : undefined,
+    kind: { item: item.kind, skin: 'Camouflage' }[item.type],
     lines: linesOf(item),
     // Shown in the bottom corner with a small icon.
     amount: ['silver', 'gold'].includes(item.type) ? formatNumber(item.amount) : undefined,

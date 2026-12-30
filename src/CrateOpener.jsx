@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import AmountPicker from './AmountPicker.jsx'
 import { describeItem } from './describeItem.js'
 import { formatNumber, plural } from './format.js'
+import { picturesFor } from './icons/index.js'
 import { newInventory, openCrates } from './openCrate.js'
 import PurchaseDialog from './PurchaseDialog.jsx'
 import Rewards from './Rewards.jsx'
@@ -27,17 +28,27 @@ export default function CrateOpener({ crate, showOdds, inventory, onInventoryCha
   // The inventory from before the last purchase, shown until its rewards are revealed.
   const [previous, setPrevious] = useState(inventory)
   const scene = useRef(null)
+  // What the crates being opened give, until the opening animation ends.
+  const result = useRef(null)
 
   const opening = phase === 'opening'
   const busy = opening || phase === 'revealing'
   const showRewards = items.length > 0 && !opening
   const shownInventory = phase === 'revealing' ? previous : inventory
 
+  function startOpening() {
+    result.current = openCrates(crate, inventory, amount)
+    // Loads the pictures during the animation, so they're ready when the rewards appear.
+    for (const item of result.current.items) {
+      new Image().src = picturesFor(item, crate)[0]
+    }
+    setPhase('opening')
+  }
+
   function finishOpening(nextPhase) {
-    const result = openCrates(crate, inventory, amount)
-    setItems(sortRewards(result.items))
+    setItems(sortRewards(result.current.items))
     setPrevious(inventory)
-    onInventoryChange(result.inventory)
+    onInventoryChange(result.current.inventory)
     setPhase(nextPhase)
   }
 
@@ -116,7 +127,7 @@ export default function CrateOpener({ crate, showOdds, inventory, onInventoryCha
         <PurchaseDialog
           crate={crate}
           amount={amount}
-          onConfirm={() => setPhase('opening')}
+          onConfirm={startOpening}
           onCancel={() => setPhase('idle')}
         />
       )}
