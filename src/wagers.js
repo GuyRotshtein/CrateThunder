@@ -3,6 +3,12 @@
 //
 // All of them are copied from the game, except 'Hero of the Sky'. Its condition comes
 // from https://wiki.warthunder.com/Awards, and its stages and rewards are still missing.
+//
+// `icon` is the picture in src/icons/wagers that goes on the ribbon of the medal, with
+// `count` in front of it. The icons are as seen in the game, also in the pictures of
+// https://steamcommunity.com/sharedfiles/filedetails/?id=2840580842. The Golden Battles
+// wagers weren't in there, so their icon is a guess. They pay Golden Eagles, which the
+// medal shows. The others pay Silver Lions.
 
 const requirementsFor = (ranks, maximumRank, exceptModes = 'PvE') => [
   `At least one vehicle of the rank ${ranks} in crew slots`,
@@ -14,6 +20,7 @@ const REQUIREMENTS = requirementsFor('III-IX', 'IX')
 
 export const wagers = {
   'Battle Victory': {
+    icon: 'wager_wins',
     title: 'Battle victory wager',
     maxStage: 10,
     failedBattles: 3,
@@ -36,6 +43,8 @@ export const wagers = {
     requirements: REQUIREMENTS,
   },
   'Destroy 5 Units': {
+    icon: 'wager_kills',
+    count: 5,
     title: 'Destroy 5 units wager',
     maxStage: 3,
     failedBattles: 3,
@@ -51,6 +60,8 @@ export const wagers = {
     requirements: REQUIREMENTS,
   },
   'Destroy 10 Units': {
+    icon: 'wager_kills',
+    count: 10,
     title: 'Destroy 10 units wager',
     maxStage: 10,
     failedBattles: 10,
@@ -73,9 +84,11 @@ export const wagers = {
     requirements: REQUIREMENTS,
   },
   'Hero of the Sky': {
+    icon: 'wager_streaks_fighter',
     condition: 'Get the “Hero of the Sky” award: destroy the most aircraft in an air battle, at least 12',
   },
   'Mission Maker': {
+    icon: 'wager_streaks_mission_maker',
     maxStage: 3,
     failedBattles: 3,
     stake: [0, 10000],
@@ -89,6 +102,7 @@ export const wagers = {
     requirements: REQUIREMENTS,
   },
   'The Best Squad': {
+    icon: 'wager_kills',
     maxStage: 10,
     failedBattles: 4,
     stake: [0, 10000],
@@ -109,6 +123,7 @@ export const wagers = {
     requirements: requirementsFor('III-VIII', 'VIII'),
   },
   Unstoppable: {
+    icon: 'wager_streaks_fighter',
     title: '“Unstoppable” wager',
     maxStage: 10,
     failedBattles: 6,
@@ -130,6 +145,7 @@ export const wagers = {
     requirements: requirementsFor('III-IX', 'IX', 'Air Domination, PvE'),
   },
   'Wing Breaker': {
+    icon: 'wager_kills',
     maxStage: 3,
     failedBattles: 3,
     stake: [0, 10000],
@@ -143,6 +159,7 @@ export const wagers = {
     requirements: REQUIREMENTS,
   },
   Wingman: {
+    icon: 'wager_streaks_wingman',
     maxStage: 10,
     failedBattles: 6,
     stake: [0, 10000],
@@ -162,4 +179,9 @@ export const wagers = {
     ],
     requirements: REQUIREMENTS,
   },
+  Thunderer: { icon: 'wager_streaks_bomber' },
+  'Golden Battles': { icon: 'wager_wins', currency: 'GE' },
+  'Rookie Golden Battles': { icon: 'wager_wins', currency: 'GE' },
+  'Officer Golden Battles': { icon: 'wager_wins', currency: 'GE' },
+  'Commander Golden Battles': { icon: 'wager_wins', currency: 'GE' },
 }

@@ -1,14 +1,10 @@
 import { orders } from './orders.js'
-
-// 'Wing Breaker' becomes 'wing_breaker'.
-const toFileName = (name) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_|_$/g, '')
+import { wagers } from './wagers.js'
 
 // The star that the icon of an order goes on.
 export const ORDER_BACKGROUND = 'orders/items_orders_bg'
+// The medal that the icons of a wager go on.
+export const WAGER_BACKGROUND = 'wagers/wager_background'
 
 export function silverIcon(amount) {
   if (amount >= 1_000_000) return 'silver_1m'
@@ -36,7 +32,7 @@ function defaultIcons(item, crate) {
     case 'refund':
       return [refundIcon(item, crate)]
     case 'wager':
-      return [`wagers/${toFileName(item.name)}`, 'wager']
+      return wagers[item.name] ? [WAGER_BACKGROUND, 'wager'] : ['wager']
     case 'order':
       return orders[item.name] ? [ORDER_BACKGROUND, 'order'] : ['order']
     case 'vehicle':

@@ -1,6 +1,12 @@
-import { boosterCharacters, iconNames, ORDER_BACKGROUND } from '../iconNames.js'
+import {
+  boosterCharacters,
+  iconNames,
+  ORDER_BACKGROUND,
+  WAGER_BACKGROUND,
+} from '../iconNames.js'
 import { orders } from '../orders.js'
 import { largeWikiPicture, smallWikiPicture } from '../vehicles/pictures.js'
+import { wagers } from '../wagers.js'
 
 const files = import.meta.glob('./**/*.{svg,jpg,webp,avif,png}', {
   eager: true,
@@ -49,6 +55,23 @@ export function boosterPartsFor(item) {
 export function orderIconFor(item) {
   if (item.type !== 'order' || urls.has(item.icon) || !urls.has(ORDER_BACKGROUND)) return null
   return urls.get(`orders/${orders[item.name]?.icon}`)
+}
+
+// The Silver Lions or Golden Eagles icon, to put on other pictures.
+const currencyIcon = (currency) =>
+  urls.get(currency === 'GE' ? 'items_eagles' : 'items_warpoints')
+
+// What goes on the medal of a wager, if the medal is its picture: the icon on the ribbon,
+// the count in front of it, and what the wager pays.
+export function wagerPartsFor(item) {
+  const wager = wagers[item.name]
+  if (item.type !== 'wager' || !wager) return null
+  if (urls.has(item.icon) || !urls.has(WAGER_BACKGROUND)) return null
+  return {
+    icon: urls.get(`wagers/${wager.icon}`),
+    count: wager.count,
+    currency: currencyIcon(wager.currency),
+  }
 }
 
 // The small side view of a vehicle, as in the game's vehicle list.

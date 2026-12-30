@@ -22,7 +22,9 @@ uploaded by accident. The other types are not ignored.
 | `talisman` | Talismans |
 | `key` | Keys refunded by an Update crate |
 | `item` | Decals, decorations and other items |
-| `wager` | Wagers without an icon in `wagers/` |
+| `items_warpoints` | Silver Lions, to put on other pictures such as wagers |
+| `items_eagles` | Golden Eagles, to put on other pictures such as wagers |
+| `wager` | Wagers that aren't in `src/wagers.js` |
 | `order` | Orders that aren't in `src/orders.js` |
 | `vehicle` | Vehicles whose picture can't be loaded |
 
@@ -58,9 +60,20 @@ the game's own files:
 
 ## Wagers
 
-`wagers/` has one icon for each type. The file name is the name in the
-crate file, in lower case with `_` between words: `Wing Breaker` uses
-`wagers/wing_breaker`. To add a type, add an icon with its name.
+A wager is the medal `wager_background` with an icon on its ribbon, both in `wagers/` and
+named like the game's own files, and above the hands what it pays:
+
+| Icon | Wager |
+| --- | --- |
+| `wager_wins` | Battle Victory, and the Golden Battles wagers |
+| `wager_kills` | Destroy 5 Units, Destroy 10 Units, The Best Squad, Wing Breaker |
+| `wager_streaks_fighter` | Hero of the Sky, Unstoppable |
+| `wager_streaks_bomber` | Thunderer |
+| `wager_streaks_mission_maker` | Mission Maker |
+| `wager_streaks_wingman` | Wingman |
+
+`icon` in `src/wagers.js` sets which wager gets which icon, and `currency: 'GE'` makes it
+show Golden Eagles instead of Silver Lions.
 
 ## Vehicles
 

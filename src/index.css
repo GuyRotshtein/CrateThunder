@@ -662,7 +662,7 @@ footer,
   object-fit: contain;
 }
 
-/* A booster or order, with its parts on top of a background. RewardPicture.jsx sets
+/* A booster, order or wager, with its parts on top of a background. RewardPicture.jsx sets
    where they go. */
 .layered-picture,
 .reward-card .layered-picture {
@@ -685,6 +685,13 @@ footer,
   position: absolute;
   max-width: none;
   translate: -50% -50%;
+}
+
+.layered-picture svg {
+  position: absolute;
+  inset: 0;
+  fill: #8c1f0e;
+  font-weight: 500;
 }
 
 .reward-card b,
