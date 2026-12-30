@@ -16,7 +16,7 @@ const PREVIEW = 12
 // to the middle of the item it stopped on.
 const SPIN_MS = 10500
 const REST_MS = 300
-const SETTLE_MS = 700
+const SETTLE_MS = 467
 const TOTAL_MS = SPIN_MS + REST_MS + SETTLE_MS
 // The width of an item on the reel, with its gap. Matches .reel in index.css.
 const CELL = 132
