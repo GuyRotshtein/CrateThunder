@@ -41,7 +41,7 @@ export function boosterPartsFor(item) {
   return {
     currency: urls.get(`booster_${item.currency.toLowerCase()}`),
     number: boosterCharacters(item.percent)
-      .map((name) => ({ name, src: urls.get(`booster_numbers/${name}`) }))
+      .map((name) => ({ name, src: urls.get(`digits/${name}`) }))
       .filter(({ src }) => src),
   }
 }

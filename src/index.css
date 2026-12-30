@@ -684,8 +684,9 @@ footer,
 .booster-picture .number {
   position: absolute;
   display: flex;
-  align-items: center;
   translate: -50% -50%;
+  rotate: var(--tilt);
+  filter: drop-shadow(0 0 1px #3a1a0c) drop-shadow(0 1px 1px #3a1a0c);
 }
 
 .booster-picture .currency {
@@ -693,14 +694,28 @@ footer,
   max-width: none;
 }
 
+/* The digits have a reflection below them, which is cut off: only the top 108 of the 150
+   pixels are the digit itself. */
 .booster-picture .number img {
   flex: none;
   max-width: none;
-  height: 100%;
+  height: calc(100% * 150 / 108);
+  clip-path: inset(0 0 calc(100% * 42 / 150));
+  /* Their brown lower half is hard to read on the background. */
+  filter: brightness(1.35);
 }
 
-.booster-picture .number .plus {
-  height: 70%;
+/* These have no reflection. */
+.booster-picture .number :is(.item_plus, .item_percent) {
+  align-self: center;
+  height: 100%;
+  clip-path: none;
+  filter: none;
+  rotate: calc(-1 * var(--tilt));
+}
+
+.booster-picture .number .item_percent {
+  height: 137%;
 }
 
 .reward-card b,

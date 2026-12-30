@@ -9,13 +9,14 @@ const CURRENCY = { left: 48, top: 50, height: 51 }
 
 const NUMBER = {
   // The middle of the number, from the left and from the top.
-  x: 47,
-  y: 45.5,
+  x: 48,
+  y: 46,
   // The height of the digits.
-  height: 17,
+  height: 16.5,
   // Roughly how wide the number may get. Longer numbers, like +500%, get smaller to fit.
-  width: 68,
-  // In degrees. Negative tilts it up to the right.
+  width: 70,
+  // In degrees. Negative tilts it up to the right. The + and % pictures are already
+  // tilted, so they aren't turned.
   tilt: -10,
 }
 
@@ -35,16 +36,11 @@ export default function RewardPicture({ item, crate, className = '' }) {
           left: `${NUMBER.x}%`,
           top: `${NUMBER.y}%`,
           height: `${Math.min(NUMBER.height, NUMBER.width / number.length)}%`,
-          rotate: `${NUMBER.tilt}deg`,
+          '--tilt': `${NUMBER.tilt}deg`,
         }}
       >
         {number.map(({ name, src }, index) => (
-          <img
-            key={index}
-            className={name === 'plus' ? 'plus' : undefined}
-            src={src}
-            alt=""
-          />
+          <img key={index} className={name} src={src} alt="" />
         ))}
       </span>
       <img
