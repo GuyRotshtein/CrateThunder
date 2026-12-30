@@ -6,9 +6,9 @@
 //
 // `icon` is the picture in src/icons/wagers that goes on the ribbon of the medal, with
 // `count` in front of it. The icons are as seen in the game, also in the pictures of
-// https://steamcommunity.com/sharedfiles/filedetails/?id=2840580842. The Golden Battles
-// wagers weren't in there, so their icon is a guess. They pay Golden Eagles, which the
-// medal shows. The others pay Silver Lions.
+// https://steamcommunity.com/sharedfiles/filedetails/?id=2840580842. Only 'Golden Battles'
+// itself wasn't seen, so it has the icon of the other three. The medal shows Silver Lions,
+// or Golden Eagles if `currency` is 'GE'.
 
 const requirementsFor = (ranks, maximumRank, exceptModes = 'PvE') => [
   `At least one vehicle of the rank ${ranks} in crew slots`,
@@ -180,8 +180,76 @@ export const wagers = {
     requirements: REQUIREMENTS,
   },
   Thunderer: { icon: 'wager_streaks_bomber' },
-  'Golden Battles': { icon: 'wager_wins', currency: 'GE' },
-  'Rookie Golden Battles': { icon: 'wager_wins', currency: 'GE' },
-  'Officer Golden Battles': { icon: 'wager_wins', currency: 'GE' },
-  'Commander Golden Battles': { icon: 'wager_wins', currency: 'GE' },
+  'Golden Battles': { icon: 'wager_kills', currency: 'GE' },
+  'Rookie Golden Battles': {
+    icon: 'wager_kills',
+    currency: 'GE',
+    title: 'Rookie Golden Battles Wager',
+    text: 'Get your own Golden Battles event and win up to 500 GE!',
+    maxStage: 10,
+    failedBattles: 3,
+    condition: 'Achieve victory having at least one player vehicle destroyed.',
+    singleBattle: true,
+    // [stage, reward in Golden Eagles], for the stages that the game lists.
+    stageRewards: [
+      [1, 50],
+      [3, 100],
+      [5, 150],
+      [7, 200],
+      [9, 300],
+      [10, 500],
+    ],
+    requirements: requirementsFor('III-IV', 'IV'),
+  },
+  'Officer Golden Battles': {
+    icon: 'wager_kills',
+    currency: 'GE',
+    title: 'Officer Golden Battles Wager',
+    text: 'Get your own Golden Battles event and win up to 1000 GE!',
+    maxStage: 20,
+    failedBattles: 3,
+    condition: 'Achieve victory having at least one player vehicle destroyed.',
+    singleBattle: true,
+    stageRewards: [
+      [1, 50],
+      [3, 100],
+      [5, 150],
+      [7, 200],
+      [9, 250],
+      [10, 300],
+      [12, 400],
+      [14, 500],
+      [16, 600],
+      [18, 700],
+      [20, 1000],
+    ],
+    requirements: requirementsFor('III-IV', 'IV'),
+  },
+  'Commander Golden Battles': {
+    icon: 'wager_kills',
+    currency: 'GE',
+    title: 'Commander Golden Battles Wager',
+    text: 'Get your own Golden Battles event and win up to 1500 GE!',
+    maxStage: 25,
+    failedBattles: 3,
+    condition: 'Achieve victory having at least three player vehicles destroyed.',
+    singleBattle: true,
+    stageRewards: [
+      [1, 50],
+      [3, 100],
+      [5, 150],
+      [7, 200],
+      [9, 250],
+      [10, 300],
+      [12, 400],
+      [14, 500],
+      [16, 600],
+      [18, 700],
+      [20, 1200],
+      [21, 1300],
+      [23, 1400],
+      [25, 1500],
+    ],
+    requirements: requirementsFor('III-IV', 'IV'),
+  },
 }

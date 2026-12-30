@@ -65,8 +65,8 @@ named like the game's own files, and above the hands what it pays:
 
 | Icon | Wager |
 | --- | --- |
-| `wager_wins` | Battle Victory, and the Golden Battles wagers |
-| `wager_kills` | Destroy 5 Units, Destroy 10 Units, The Best Squad, Wing Breaker |
+| `wager_wins` | Battle Victory |
+| `wager_kills` | Destroy 5 Units, Destroy 10 Units, The Best Squad, Wing Breaker, Golden Battles |
 | `wager_streaks_fighter` | Hero of the Sky, Unstoppable |
 | `wager_streaks_bomber` | Thunderer |
 | `wager_streaks_mission_maker` | Mission Maker |
