@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { describeChance, couponName } from './describeItem.js'
 import { smallPicturesFor, typeIconFor } from './icons/index.js'
 import Inventory from './Inventory.jsx'
@@ -139,16 +139,22 @@ function ReelDialog({ reel, wonIndex, crate, showOdds, sound, onStop, onClose })
   const [stopped, setStopped] = useState(false)
   const won = reel[wonIndex]
 
+  // The crate only counts as opened once the reel shows what it gave.
+  const stop = useEffectEvent(() => {
+    setStopped(true)
+    onStop()
+  })
+
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal()
     const position = (cells) => ({ transform: `translateX(${-cells * CELL}px)` })
     const middle = wonIndex + 0.5
-    const stop = position(middle + stopOffset())
+    const nearMiddle = position(middle + stopOffset())
     const animation = strip.current.animate(
       [
         { ...position(2), easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
-        { ...stop, offset: SPIN_MS / TOTAL_MS },
-        { ...stop, offset: (SPIN_MS + REST_MS) / TOTAL_MS, easing: 'ease-in-out' },
+        { ...nearMiddle, offset: SPIN_MS / TOTAL_MS },
+        { ...nearMiddle, offset: (SPIN_MS + REST_MS) / TOTAL_MS, easing: 'ease-in-out' },
         position(middle),
       ],
       { duration: prefersReducedMotion() ? 0 : TOTAL_MS, fill: 'forwards' },
@@ -170,7 +176,7 @@ function ReelDialog({ reel, wonIndex, crate, showOdds, sound, onStop, onClose })
     animation.onfinish = () => {
       cancelAnimationFrame(frame)
       if (sound) playSound('reel_land')
-      setStopped(true)
+      stop()
     }
     spin.current = animation
     return () => {
@@ -179,12 +185,6 @@ function ReelDialog({ reel, wonIndex, crate, showOdds, sound, onStop, onClose })
     }
   }, [wonIndex, sound])
 
-  // The crate only counts as opened once the reel shows what it gave.
-  function finish() {
-    onStop()
-    onClose()
-  }
-
   return (
     <dialog
       ref={dialog}
@@ -192,14 +192,14 @@ function ReelDialog({ reel, wonIndex, crate, showOdds, sound, onStop, onClose })
       aria-label="You have opened the chest"
       onCancel={(event) => {
         event.preventDefault()
-        if (stopped) finish()
+        if (stopped) onClose()
         else spin.current.finish()
       }}
     >
       <header>
         <h2>You have opened the chest</h2>
         {stopped && (
-          <button className="close" aria-label="Close" onClick={finish}>
+          <button className="close" aria-label="Close" onClick={onClose}>
             ×
           </button>
         )}
@@ -227,7 +227,7 @@ function ReelDialog({ reel, wonIndex, crate, showOdds, sound, onStop, onClose })
       </div>
       <footer>
         {/* One button for both, so it keeps the keyboard focus when it changes. */}
-        <button onClick={stopped ? finish : () => spin.current.finish()}>
+        <button onClick={stopped ? onClose : () => spin.current.finish()}>
           {stopped ? 'Ok' : 'Skip'}
         </button>
       </footer>

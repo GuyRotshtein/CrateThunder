@@ -3,14 +3,17 @@ import CrateOpener from './CrateOpener.jsx'
 import { crates } from './crates/index.js'
 import HomePage, { defaultView } from './HomePage.jsx'
 import { newInventory } from './openCrate.js'
+import { loadInventory, saveInventory } from './saveInventory.js'
 import TrophyOpener from './TrophyOpener.jsx'
 import { siteLogo, siteName } from './site.js'
 import { crateHref, goBack, homeHref, useHash } from './useHash.js'
 
 export default function App() {
   const hash = useHash()
-  // One entry per crate, so going back to choose another crate loses nothing.
-  const [inventories, setInventories] = useState({})
+  // One entry per crate, starting with what was saved on earlier visits.
+  const [inventories, setInventories] = useState(() =>
+    Object.fromEntries(crates.map((crate) => [crate.id, loadInventory(crate)])),
+  )
   // Kept here so the homepage looks the same after going back to it.
   const [view, setView] = useState(defaultView)
   // Kept here so it stays on when going to another crate.
@@ -70,9 +73,10 @@ export default function App() {
               showOdds={showOdds}
               sound={sound}
               inventory={inventories[crate.id] ?? newInventory}
-              onInventoryChange={(inventory) =>
+              onInventoryChange={(inventory) => {
+                saveInventory(crate, inventory)
                 setInventories({ ...inventories, [crate.id]: inventory })
-              }
+              }}
             />
           </main>
         </>
